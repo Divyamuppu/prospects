@@ -17,7 +17,7 @@
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <script>(function(){function kill(){document.querySelectorAll('body > *:not(x-dc):not(script):not(style):not(link)').forEach(function(el){var t=(el.innerText||'')+' '+(el.innerHTML||'').slice(0,2000);if(/netlify/i.test(t)&&!el.querySelector('.kanban')){el.remove();}});document.querySelectorAll('a[href*="netlify.com"],iframe[src*="netlify"],[id*="netlify"],[class*="netlify"]').forEach(function(el){el.remove();});}new MutationObserver(kill).observe(document.documentElement,{childList:true,subtree:true});addEventListener('load',kill);})();</script>
 <script>addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__atomInstallEvt = e; });</script>
-<script>if ('serviceWorker' in navigator && /netlify\.app$|atomcontent\.in$|localhost/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+<script>if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost') && !/claude\.ai$|claudeusercontent\.com$/.test(location.hostname)) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
@@ -631,6 +631,9 @@
             <sc-if value="{{canEnablePush}}" hint-placeholder-val="{{false}}">
               <button class="notif-enable" onClick="{{enablePush}}">{{pushBtnLabel}}</button>
             </sc-if>
+            <sc-if value="{{pushOn}}" hint-placeholder-val="{{false}}">
+              <button class="notif-enable" onClick="{{testPush}}">{{testPushLabel}}</button>
+            </sc-if>
             <div class="notif-list">
               <sc-for list="{{myNotifs}}" as="n" hint-placeholder-count="0">
                 <div class="notif-item" style="{{n.style}}" onClick="{{n.open}}">
@@ -1101,6 +1104,7 @@
         <span class="m-row-main"><span>Notifications</span><span class="m-row-hint">{{pushHint}}</span></span>
         <span class="switch" style="{{switchStyle}}"><span class="switch-knob" style="{{knobStyle}}"></span></span>
       </button>
+      <sc-if value="{{pushOn}}" hint-placeholder-val="{{false}}"><button class="m-row" onClick="{{testPush}}"><span>{{testPushLabel}}</span><span class="m-row-sub">Check this device</span></button></sc-if>
       <button class="m-row" onClick="{{mOpenTeam}}"><span>Team</span><span class="m-row-sub">People &amp; emails</span></button>
       <sc-if value="{{isMaster}}" hint-placeholder-val="{{false}}"><button class="m-row" onClick="{{mOpenMg}}"><span>Manage</span><span class="m-row-sub">Stages, categories…</span></button></sc-if>
       <button class="m-row" onClick="{{mToggleMaster}}"><span>{{masterLabel}}</span><span class="m-row-sub">Edit access</span></button>
@@ -1629,8 +1633,14 @@ class Component extends DCLogic {
       if (!sameName(n.to, me) || n.read) return;
       const verb = n.kind === 'assign' ? 'assigned you' : 'tagged you on';
       this.showToast({ ...n, verb });
-      if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
-        try { new Notification(n.from + ' ' + verb + ' ' + n.prospectBrand, { body: n.text }); } catch (e) {}
+      // With push on, the server push already shows the system alert — don't double it.
+      // Android Chrome forbids `new Notification()`, so go through the service worker.
+      if (!this.state.pushOn && typeof Notification !== 'undefined' && Notification.permission === 'granted' && document.hidden) {
+        const title = n.from + ' ' + verb + ' ' + n.prospectBrand;
+        const opts = { body: n.text, icon: '/icons/icon-192.png', tag: 'atom-' + n.id, data: { url: '/?p=' + encodeURIComponent(n.prospectId || '') } };
+        Promise.resolve(navigator.serviceWorker && navigator.serviceWorker.getRegistration())
+          .then(reg => { if (reg) return reg.showNotification(title, opts); new Notification(title, opts); })
+          .catch(() => {});
       }
     });
   };
@@ -1788,35 +1798,94 @@ class Component extends DCLogic {
     if (!this.pushSupported()) { this.showToast({ from: '⚠ Not supported', verb: '', prospectBrand: '', text: 'This browser can\'t receive push notifications.' }); return; }
     const me = (this.state.viewerName || '').trim();
     if (!me || sameName(me, 'You')) { this.showToast({ from: 'Set your name', verb: '', prospectBrand: '', text: 'Type your name in "Posting as" first, so alerts reach you.' }); return; }
+    if (this.state.pushBusy) return;
+    this.setState({ pushBusy: true });
     try {
       const perm = await Notification.requestPermission();
       this.setState({ alertPermission: perm });
       if (perm !== 'granted') { this.showToast({ from: '⚠ Blocked', verb: '', prospectBrand: '', text: 'Notifications are blocked. Allow them in your browser / phone settings for this site.' }); return; }
-      const reg = await navigator.serviceWorker.ready;
-      const key = Uint8Array.from(atob(VAPID_PUBLIC_KEY.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
-      let sub = await reg.pushManager.getSubscription();
-      if (!sub) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
-      const r = await fetch(API_BASE + '/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'subscribe', name: me, subscription: sub.toJSON() }) });
-      if (!r.ok) throw new Error(await r.text());
+      const sub = await this.getPushSubscription(true);
+      const res = await this.registerPushOnServer(sub);
       try { localStorage.setItem('atom-push-name', me); } catch (e) {}
       this.setState({ pushOn: true });
+      if (res && res.configured === false) {
+        this.showToast({ from: '⚠ Server not set up', verb: '', prospectBrand: '', text: 'Device registered, but the server can\'t send yet: ' + String(res.error || '').replace(/^push_not_configured:\s*/, '') });
+        return;
+      }
+      await this.testPush({ silentSuccess: true });
       this.saved(me, 'Phone notifications on for this device.');
-    } catch (e) { this.showToast({ from: '⚠ Couldn\'t turn on', verb: '', prospectBrand: '', text: String(e.message || e).slice(0, 140) }); }
+    } catch (e) { this.showToast({ from: '⚠ Couldn\'t turn on', verb: '', prospectBrand: '', text: String(e.message || e).slice(0, 160) }); }
+    finally { this.setState({ pushBusy: false }); }
+  };
+  // Service worker that is actually registered for this origin (registers it if the page-load registration didn't run).
+  getSWRegistration = async () => {
+    let reg = await navigator.serviceWorker.getRegistration('/');
+    if (!reg) reg = await navigator.serviceWorker.register('/sw.js');
+    const ready = await Promise.race([navigator.serviceWorker.ready, new Promise((_, rej) => setTimeout(() => rej(new Error('The app\'s background service didn\'t start. Reload the app and try again.')), 10000))]);
+    return ready || reg;
+  };
+  vapidKeyBytes = () => Uint8Array.from(atob(VAPID_PUBLIC_KEY.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  // Returns this device's push subscription, replacing one made with an old VAPID key (those can never receive).
+  getPushSubscription = async (create) => {
+    const reg = await this.getSWRegistration();
+    const key = this.vapidKeyBytes();
+    let sub = await reg.pushManager.getSubscription();
+    if (sub && sub.options && sub.options.applicationServerKey) {
+      const cur = new Uint8Array(sub.options.applicationServerKey);
+      if (cur.length !== key.length || cur.some((b, i) => b !== key[i])) { await sub.unsubscribe().catch(() => {}); sub = null; }
+    }
+    if (!sub && create) sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: key });
+    return sub;
+  };
+  pushApi = async (body) => {
+    const r = await fetch(API_BASE + '/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
+    if (!r.ok) {
+      const msg = (j && j.error) || (r.status === 404 ? 'Notification service not deployed (/api/push missing). Redeploy with functions.' : (txt || 'HTTP ' + r.status));
+      const err = new Error(String(msg).slice(0, 220)); err.status = r.status; throw err;
+    }
+    return j || {};
+  };
+  registerPushOnServer = async (sub) => {
+    const me = (this.state.viewerName || '').trim();
+    if (!me || sameName(me, 'You')) throw new Error('Type your name in "Posting as" first.');
+    sub = sub || await this.getPushSubscription(false);
+    if (!sub) throw new Error('This device has no notification subscription.');
+    const res = await this.pushApi({ action: 'subscribe', name: me, subscription: sub.toJSON() });
+    try { localStorage.setItem('atom-push-name', me); } catch (e) {}
+    return res;
+  };
+  testPush = async (opts) => {
+    const quiet = opts && opts.silentSuccess;
+    if (this.state.pushTesting) return;
+    this.setState({ pushTesting: true });
+    try {
+      const sub = await this.getPushSubscription(false);
+      if (!sub) throw new Error('Notifications aren\'t on for this device yet.');
+      await this.registerPushOnServer(sub);
+      await this.pushApi({ action: 'test', endpoint: sub.endpoint });
+      if (!quiet) this.showToast({ from: '🔔 Test sent', verb: '', prospectBrand: '', text: 'You should see it on this device in a few seconds.' });
+    } catch (e) {
+      this.showToast({ from: '⚠ Test failed', verb: '', prospectBrand: '', text: String(e.message || e).replace(/^push_not_configured:\s*/, 'Server not set up: ').slice(0, 180) });
+      if (quiet) throw e;
+    } finally { this.setState({ pushTesting: false }); }
   };
   syncPushState = async () => {
     try {
       if (!this.pushSupported()) { this.setState({ pushOn: false, alertPermission: 'unsupported' }); return; }
       const perm = Notification.permission;
-      let on = false;
-      if (perm === 'granted') { const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription(); on = !!sub; }
-      this.setState({ pushOn: on, alertPermission: perm });
+      let sub = null;
+      if (perm === 'granted') { const reg = await navigator.serviceWorker.getRegistration('/'); sub = reg ? await this.getPushSubscription(false) : null; }
+      this.setState({ pushOn: !!sub, alertPermission: perm });
+      // Once per load, re-register so the server always holds this device (heals lost rows, e.g. after the database move).
+      if (sub && !this._pushHealed && localStorage.getItem('atom-push-name')) { this._pushHealed = true; this.registerPushOnServer(sub).catch(() => { this._pushHealed = false; }); }
     } catch (e) {}
   };
   togglePush = async () => {
     if (this.state.pushOn) {
       try {
-        const reg = await navigator.serviceWorker.getRegistration(); const sub = reg && await reg.pushManager.getSubscription();
-        if (sub) { fetch(API_BASE + '/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'unsubscribe', endpoint: sub.endpoint }) }).catch(() => {}); await sub.unsubscribe(); }
+        const reg = await navigator.serviceWorker.getRegistration('/'); const sub = reg && await reg.pushManager.getSubscription();
+        if (sub) { this.pushApi({ action: 'unsubscribe', endpoint: sub.endpoint }).catch(() => {}); await sub.unsubscribe(); }
         try { localStorage.removeItem('atom-push-name'); } catch (e) {}
       } catch (e) {}
       this.setState({ pushOn: false });
@@ -1833,13 +1902,17 @@ class Component extends DCLogic {
   pushNotify = (names, title, body, prospectId) => {
     const to = (names || []).filter(n => n && !sameName(n, this.state.viewerName));
     if (!to.length || BACKEND !== 'neon') return;
-    fetch(API_BASE + '/push', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'send', to, title, body, url: '/?p=' + encodeURIComponent(prospectId || '') }) })
-      .then(r => r.json()).then(j => {
+    this.pushApi({ action: 'send', to, title, body, tag: 'p-' + (prospectId || ''), url: '/?p=' + encodeURIComponent(prospectId || '') })
+      .then(j => {
         const sent = (j && j.sent) || 0;
+        const failedOnly = !sent && j && j.failed;
         setTimeout(() => this.showToast(sent
           ? { from: '🔔 Notified', verb: '', prospectBrand: to.join(', '), text: 'Phone notification sent.' }
-          : { from: 'No phone alert', verb: 'for', prospectBrand: to.join(', '), text: 'They haven\'t turned on phone notifications yet (More → Turn on phone notifications).' }), 1800);
-      }).catch(() => {});
+          : failedOnly
+            ? { from: '⚠ Phone alert failed', verb: 'for', prospectBrand: to.join(', '), text: 'Their device didn\'t accept it — ask them to turn notifications off and on again.' }
+            : { from: 'No phone alert', verb: 'for', prospectBrand: to.join(', '), text: 'They haven\'t turned on phone notifications yet (More → Notifications).' }), 1800);
+      })
+      .catch(e => setTimeout(() => this.showToast({ from: '⚠ Phone alert not sent', verb: '', prospectBrand: '', text: String(e.message || e).replace(/^push_not_configured:\s*/, 'Server not set up: ').slice(0, 180) }), 1800));
   };
   enableAlerts = () => {
     if (typeof Notification === 'undefined') return;
@@ -2085,6 +2158,9 @@ class Component extends DCLogic {
     const v = e.target.value;
     try { localStorage.setItem(VIEWER_KEY, v); } catch (err) {}
     this.setState({ viewerName: v });
+    // Alerts are routed by name: keep this device's subscription under the current name.
+    clearTimeout(this._pushRenameTimer);
+    this._pushRenameTimer = setTimeout(() => { if (this.state.pushOn) this.registerPushOnServer().catch(() => {}); }, 1200);
   };
   setSearch = (e) => this.setState({ search: e.target.value });
   setFilterAssignee = (e) => this.setState({ filterAssignee: e.target.value });
@@ -2411,8 +2487,11 @@ class Component extends DCLogic {
       markAllRead: this.markAllRead,
       canEnableAlerts: s.alertPermission === 'default',
       canEnablePush: !s.pushOn,
-      pushBtnLabel: 'Turn on phone notifications',
+      pushBtnLabel: s.pushBusy ? 'Turning on…' : 'Turn on phone notifications',
       togglePush: this.togglePush,
+      pushOn: !!s.pushOn,
+      testPush: this.testPush,
+      testPushLabel: s.pushTesting ? 'Sending test…' : 'Send test notification',
       pushHint: s.pushOn ? 'On · matches your phone settings' : (s.alertPermission === 'denied' ? 'Blocked in phone settings' : s.alertPermission === 'unsupported' ? 'Install the app to enable' : 'Off'),
       switchStyle: s.pushOn ? { background: '#2547f4' } : (s.alertPermission === 'denied' ? { background: '#e5c2c7' } : null),
       knobStyle: s.pushOn ? { transform: 'translateX(20px)' } : null,
