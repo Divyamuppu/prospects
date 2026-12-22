@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <script src="./support.js"></script>
+<script src="./pipeline.js"></script>
 </head>
 <body>
 <x-dc>
@@ -177,8 +178,6 @@
   a.doc-name[href]:hover{color:#2547f4;text-decoration:underline;}
   .doc-form{display:grid;grid-template-columns:130px minmax(0,1fr);gap:8px;}
   .doc-form .full{grid-column:1 / -1;}
-  .file-pick{display:flex;align-items:center;justify-content:center;padding:10px;border:1.5px dashed #d3d6e0;border-radius:7px;font-size:12.5px;color:#4b4f5a;cursor:pointer;text-align:center;}
-  .file-pick:hover{border-color:#2547f4;color:#2547f4;}
   .err{font-size:12px;color:#a63244;}
   .lock-note{font-size:12px;color:#4b4f5a;background:#f5f6f9;border-radius:7px;padding:10px 12px;line-height:1.45;}
   .check-row{display:flex;align-items:center;gap:8px;font-size:12px;color:#4b4f5a;cursor:pointer;}
@@ -598,6 +597,65 @@
   .flag-sw{width:10px;height:10px;border-radius:50%;display:inline-block;box-shadow:0 0 0 2px rgba(255,255,255,0.7);}
   .flag-meta{font-size:12px;color:#5b6178;}
   @media (max-width:700px){ .flag-opt{min-height:44px;flex:1 0 auto;justify-content:center;padding:8px 12px;font-size:12.5px;} }
+
+  /* ---- Probability pipeline ---- */
+  .col-meta{display:flex;flex-direction:column;gap:2px;font-size:11px;line-height:1.35;color:#4b4f5a;margin-top:-4px;}
+  .col-meta .col-sub{color:#6b707c;font-weight:500;}
+  .col-meta .col-sum{color:#14161c;font-weight:600;}
+  .col-parked{background:#f9fafb !important;}
+  .col-parked .col-title{color:#6b707c;}
+  .card[draggable="true"]{cursor:grab;}
+  .card[draggable="true"]:active{cursor:grabbing;}
+  .card-top .prob-badge{margin-left:auto;}
+  .prob-badge{font-family:'League Spartan',sans-serif;font-size:10.5px;font-weight:700;letter-spacing:0.03em;padding:3px 8px;border-radius:999px;white-space:nowrap;}
+  .chip-vs{background:#efe9ff;color:#4a2fb0;font-weight:600;}
+  .chip-warn{background:#fff1d6;color:#7a4f00;font-weight:600;}
+  .chip-review{background:#fdecef;color:#9c2a3e;font-weight:600;}
+  .chip-status{background:#eceef3;color:#3d414b;font-weight:600;}
+  .filter-chip{padding:9px 12px;border:1px solid #d3d6e0;border-radius:8px;background:#fff;font-family:'Montserrat',sans-serif;font-size:13px;color:#4b4f5a;cursor:pointer;white-space:nowrap;}
+  .filter-chip:hover{border-color:#2547f4;color:#2547f4;}
+  .th-sort{border:none;background:transparent;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;cursor:pointer;padding:0;display:inline-flex;align-items:center;gap:4px;}
+  .th-sort:hover{color:#2547f4;}
+  .table-wrap table.pipeline-table{min-width:1180px;}
+  .diff-missing{color:#7a4f00;font-weight:600;}
+  .pl-block{display:flex;flex-direction:column;gap:12px;padding:16px 0;border-top:1px solid #e4e6ec;}
+  .pl-block:first-child{border-top:none;padding-top:4px;}
+  .pl-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+  .pl-meta{font-size:12.5px;color:#4b4f5a;}
+  .pl-big{font-family:'League Spartan',sans-serif;font-weight:700;font-size:20px;color:#14161c;}
+  .q-badge{font-family:'League Spartan',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;padding:5px 10px;border-radius:999px;}
+  .ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
+  .rung{border:1px solid #d3d6e0;border-radius:8px;padding:8px 4px;background:#fff;color:#14161c;text-align:center;display:flex;flex-direction:column;gap:2px;cursor:pointer;font-family:'Montserrat',sans-serif;}
+  .rung > .rung-pct{font-family:'League Spartan',sans-serif;font-size:17px;font-weight:700;line-height:1.1;}
+  .rung > .rung-name{font-size:11px;color:#4b4f5a;line-height:1.25;}
+  .rung[aria-pressed="true"] > .rung-name{color:rgba(255,255,255,0.88);}
+  .rung:disabled{cursor:default;}
+  .rung:focus-visible,.pill:focus-visible,.filter-chip:focus-visible,.th-sort:focus-visible{outline:2px solid #2547f4;outline-offset:2px;}
+  .checklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
+  .check{display:flex;align-items:flex-start;gap:8px;font-size:12.5px;line-height:1.4;color:#14161c;}
+  .check i{flex:0 0 16px;width:16px;height:16px;border-radius:50%;box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;font-style:normal;font-size:10px;font-weight:700;color:#fff;margin-top:1px;}
+  .check-ok i{background:#1f7a50;}
+  .check-no i{border:1.5px solid #9aa0ad;background:#fff;}
+  .check-no{color:#4b4f5a;}
+  .hist{display:flex;flex-direction:column;gap:6px;}
+  .hist-item{font-size:12px;color:#3d414b;background:#f5f6f9;border-radius:7px;padding:8px 10px;line-height:1.45;}
+  .hist-item b{color:#14161c;}
+  .hist-item.hist-override{background:#fff6e3;box-shadow:inset 3px 0 0 #b7791f;}
+  .comp-item{display:flex;align-items:center;gap:8px;background:#f5f6f9;border-radius:7px;padding:8px 10px;font-size:12.5px;}
+  .comp-name{font-weight:600;color:#14161c;white-space:nowrap;}
+  .comp-notes{color:#4b4f5a;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;}
+  .comp-add{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) auto;gap:8px;}
+  .check-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#14161c;cursor:pointer;}
+  .check-row input{width:16px;height:16px;margin:0;}
+  .warn-note{font-size:12px;color:#7a4f00;background:#fff1d6;border-radius:7px;padding:8px 10px;line-height:1.45;}
+  .review-note{font-size:12.5px;color:#14161c;background:#fdecef;border:1px solid #f1c0ca;border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;margin-bottom:6px;}
+  .review-note ul{margin:0;padding-left:18px;}
+  .status-row{display:flex;flex-wrap:wrap;gap:6px;}
+  .field-hint{font-size:11.5px;color:#6b707c;}
+  .gate-section{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
+  .override-box{border:1px dashed #b7791f;background:#fffaf0;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px;}
+  .btn-primary:disabled{opacity:0.45;cursor:default;}
+  @media (max-width:700px){ .comp-add{grid-template-columns:1fr;} .rung{padding:10px 2px;} .rung > .rung-name{display:none;} .filter-chip{flex:1 1 45%;min-height:44px;} }
 </style>
 </helmet>
 <div class="stage">
@@ -665,12 +723,14 @@
     </div>
   </div>
   <div class="stats-row">
-    <div class="stat-tile stat-hide"><span class="stat-label">Total prospects</span><span class="stat-value">{{stats.total}}</span></div>
-    <div class="stat-tile"><span class="stat-label">Active</span><span class="stat-value">{{stats.active}}</span></div>
-    <div class="stat-tile"><span class="stat-label">Won</span><span class="stat-value">{{stats.won}}</span></div>
+    <div class="stat-tile" title="Prospects with an intent call and a brief"><span class="stat-label">Qualified</span><span class="stat-value">{{stats.qualified}}</span></div>
+    <div class="stat-tile" title="Tracked, but not in the probability stages or the weighted pipeline"><span class="stat-label">Unqualified</span><span class="stat-value">{{stats.unqualified}}</span></div>
+    <div class="stat-tile" title="Deal value of open qualified deals (10%–90%), active only · {{stats.pipelineNote}}"><span class="stat-label">Pipeline value</span><span class="stat-value">{{stats.pipelineValue}}</span></div>
+    <div class="stat-tile" title="Each open deal's value × its probability"><span class="stat-label">Weighted pipeline</span><span class="stat-value">{{stats.weightedValue}}</span></div>
+    <div class="stat-tile" title="{{stats.wonValueNote}}"><span class="stat-label">Won</span><span class="stat-value">{{stats.won}}</span></div>
     <div class="stat-tile"><span class="stat-label">Lost</span><span class="stat-value">{{stats.lost}}</span></div>
     <div class="stat-tile"><span class="stat-label">Postponed</span><span class="stat-value">{{stats.parked}}</span></div>
-    <div class="stat-tile stat-ring" title="Won ÷ (Won + Lost) · {{stats.winRateNote}}. Postponed and active deals aren't counted."><span class="ring" style="{{winRingStyle}}"><span class="ring-in">{{stats.winRate}}</span></span><span class="stat-label">Win rate</span></div>
+    <div class="stat-tile stat-ring" title="Qualified prospects only: Won ÷ (Won + Lost) · {{stats.winRateNote}}"><span class="ring" style="{{winRingStyle}}"><span class="ring-in">{{stats.winRate}}</span></span><span class="stat-label">Win rate</span></div>
     <div class="stat-tile"><span class="stat-label">Stalled</span><span class="stat-value">{{stats.stalled}}</span></div>
   </div>
   </div>
@@ -701,6 +761,27 @@
         <option value="{{t}}">{{t}}</option>
       </sc-for>
     </select>
+    <select class="filter-select" value="{{filterQual}}" onChange="{{setFilterQual}}" aria-label="Qualification">
+      <option value="">Qualified + unqualified</option>
+      <option value="qualified">Qualified only</option>
+      <option value="unqualified">Unqualified only</option>
+    </select>
+    <select class="filter-select" value="{{filterStage}}" onChange="{{setFilterStage}}" aria-label="Probability stage">
+      <option value="">All probabilities</option>
+      <sc-for list="{{stageOptions}}" as="o" hint-placeholder-count="5">
+        <option value="{{o.key}}">{{o.label}}</option>
+      </sc-for>
+    </select>
+    <select class="filter-select" value="{{filterCompetitor}}" onChange="{{setFilterCompetitor}}" aria-label="Competitor">
+      <option value="">All competitors</option>
+      <sc-for list="{{competitorOptions}}" as="c" hint-placeholder-count="3">
+        <option value="{{c}}">vs {{c}}</option>
+      </sc-for>
+    </select>
+    <button class="filter-chip" style="{{noDiffChipStyle}}" onClick="{{toggleNoDiff}}" aria-pressed="{{filterNoDiff}}">Missing differentiator · {{noDiffCount}}</button>
+    <sc-if value="{{hasReviewItems}}" hint-placeholder-val="{{false}}">
+      <button class="filter-chip" style="{{reviewChipStyle}}" onClick="{{toggleReview}}" aria-pressed="{{filterReview}}">Needs review · {{reviewCount}}</button>
+    </sc-if>
     <div class="view-toggle">
       <button class="toggle-btn" style="{{boardToggleStyle}}" onClick="{{setViewBoard}}">Board</button>
       <button class="toggle-btn" style="{{tableToggleStyle}}" onClick="{{setViewTable}}">Table</button>
@@ -723,61 +804,61 @@
     </div>
     <div class="kanban" onTouchStart="{{kanbanTouchStart}}" onTouchEnd="{{kanbanTouchEnd}}">
       <sc-for list="{{columns}}" as="col" hint-placeholder-count="6">
-        <div class="{{col.mClass}}" data-stage="{{col.name}}" style="{{col.colStyle}}" onDragOver="{{col.onDragOver}}" onDrop="{{col.onDrop}}">
-          <div class="col-head" style="gap:8px;" draggable="{{col.draggable}}" onDragStart="{{col.onDragStart}}" onDragEnd="{{col.onDragEnd}}" onTouchStart="{{col.onTouchStart}}" onTouchEnd="{{col.cancelPress}}" onContextMenu="{{col.onContextMenu}}">
-            <span class="col-dot" style="{{col.dotStyle}}"></span>
-            <sc-if value="{{col.isEditing}}" hint-placeholder-val="{{false}}">
-              <input class="col-rename" value="{{stageRenameText}}" onChange="{{setStageRenameText}}" onKeyDown="{{col.renameKey}}" onBlur="{{col.commitRename}}" autoFocus="{{true}}">
-            </sc-if>
-            <sc-if value="{{col.notEditing}}" hint-placeholder-val="{{true}}">
-              <span class="col-title" onDoubleClick="{{col.startRename}}" title="{{col.renameHint}}" style="{{col.titleStyle}}">{{col.name}}</span>
-            </sc-if>
-            <span class="col-head-right">
-              <span class="col-count" style="{{col.countStyle}}">{{col.count}}</span>
-              <sc-if value="{{col.canRemove}}" hint-placeholder-val="{{false}}">
-                <button class="col-remove" onClick="{{col.remove}}" title="Remove empty stage">×</button>
-              </sc-if>
-            </span>
+        <div class="{{col.mClass}}" data-stage="{{col.key}}" style="{{col.colStyle}}" onDragOver="{{col.onDragOver}}" onDragLeave="{{col.onDragLeave}}" onDrop="{{col.onDrop}}">
+          <div class="col-head" style="gap:8px;">
+            <span class="col-title" title="{{col.need}}">{{col.name}}</span>
+            <span class="col-head-right"><span class="col-count" style="{{col.countStyle}}">{{col.count}}</span></span>
           </div>
+          <div class="col-meta"><span class="col-sub">{{col.sub}}</span><span class="col-sum">{{col.meta}}</span></div>
           <sc-for list="{{col.items}}" as="p" hint-placeholder-count="1">
-            <div class="{{p.cardClass}}" style="{{p.cardStyle}}" onClick="{{p.open}}">
-              <div class="card-top"><span class="dot" style="{{p.dotStyle}}"></span><span class="card-brand">{{p.brand}}</span></div>
+            <div class="{{p.cardClass}}" style="{{p.cardStyle}}" onClick="{{p.open}}" draggable="{{p.draggable}}" onDragStart="{{p.onDragStart}}" onDragEnd="{{p.onDragEnd}}">
+              <div class="card-top"><span class="dot" style="{{p.dotStyle}}"></span><span class="card-brand">{{p.brand}}</span><span class="prob-badge" style="{{p.probStyle}}">{{p.probLabel}}</span></div>
               <sc-if value="{{p.hasFlag}}" hint-placeholder-val="{{false}}"><span class="flag-pill" style="{{p.flagPillStyle}}">⚑ {{p.flagLabel}}</span></sc-if>
               <sc-if value="{{p.hasBrief}}" hint-placeholder-val="{{false}}"><p class="card-brief">{{p.brief}}</p></sc-if>
               <sc-if value="{{p.hasMilestone}}" hint-placeholder-val="{{false}}"><div class="card-milestone"><b class="{{p.msClass}}">{{p.msDateLabel}}</b><span>{{p.nextMilestone}}</span></div></sc-if>
-              <div class="card-meta"><sc-if value="{{p.hasCategory}}" hint-placeholder-val="{{false}}"><span class="chip chip-cat" style="{{p.catStyle}}">{{p.category}}</span></sc-if><span class="chip">{{p.assignee}}</span><span class="chip chip-value">{{p.valueDisplay}}</span></div>
+              <div class="card-meta"><sc-if value="{{p.hasCategory}}" hint-placeholder-val="{{false}}"><span class="chip chip-cat" style="{{p.catStyle}}">{{p.category}}</span></sc-if><span class="chip">{{p.assignee}}</span><span class="chip chip-value">{{p.valueDisplay}}</span><sc-if value="{{p.hasVs}}" hint-placeholder-val="{{false}}"><span class="chip chip-vs" title="{{p.compNames}}">{{p.vsLabel}}</span></sc-if><sc-if value="{{p.noDiff}}" hint-placeholder-val="{{false}}"><span class="chip chip-warn">No differentiator</span></sc-if><sc-if value="{{p.needsReview}}" hint-placeholder-val="{{false}}"><span class="chip chip-review">Needs review</span></sc-if></div>
               <div class="card-foot"><span>{{p.docsLabel}}</span><span>{{p.updatesLabel}}</span><span class="{{p.staleClass}}">{{p.lastUpdateLabel}}</span></div>
             </div>
           </sc-for>
-          <sc-if value="{{col.isEmpty}}" hint-placeholder-val="{{false}}"><div class="empty">No prospects here.</div></sc-if>
+          <sc-if value="{{col.isEmpty}}" hint-placeholder-val="{{false}}"><div class="empty">{{col.emptyText}}</div></sc-if>
         </div>
       </sc-for>
-      <sc-if value="{{isMaster}}" hint-placeholder-val="{{false}}">
-      <div class="col add-col">
-        <span class="col-title">Add stage</span>
-        <input class="add-col-input" placeholder="Stage name" value="{{newStageName}}" onChange="{{setNewStageName}}">
-        <button class="add-col-btn" style="color:{{accent}}" onClick="{{addStage}}">+ Add</button>
-      </div>
-      </sc-if>
     </div>
     </div>
   </sc-if>
 
   <sc-if value="{{isTable}}" hint-placeholder-val="{{false}}">
-    <div class="table-wrap"><table>
+    <div class="table-wrap"><table class="pipeline-table">
       <thead>
-        <tr><th>Brand</th><th>Category</th><th>State</th><th>Assigned</th><th>Priority</th><th>Docs</th><th>Updates</th><th>Last update</th></tr>
+        <tr>
+          <th>Brand</th>
+          <th>Qualification</th>
+          <th aria-sort="{{sortProbAria}}"><button class="th-sort" onClick="{{sortByProb}}">Probability <span aria-hidden="true">{{sortProbIcon}}</span></button></th>
+          <th>Value</th>
+          <th aria-sort="{{sortWeightedAria}}"><button class="th-sort" onClick="{{sortByWeighted}}">Weighted value <span aria-hidden="true">{{sortWeightedIcon}}</span></button></th>
+          <th>Competitors</th>
+          <th>Differentiator</th>
+          <th>Category</th>
+          <th>Assigned</th>
+          <th>Priority</th>
+          <th>Docs</th>
+          <th>Last update</th>
+        </tr>
       </thead>
       <tbody>
-        <sc-for list="{{filteredList}}" as="p" hint-placeholder-count="6">
+        <sc-for list="{{tableList}}" as="p" hint-placeholder-count="6">
           <tr class="row" style="{{p.rowStyle}}" onClick="{{p.open}}">
-            <td class="brand-cell"><span class="dot" style="{{p.dotStyle}}"></span>{{p.brand}}</td>
+            <td class="brand-cell"><span class="dot" style="{{p.dotStyle}}"></span>{{p.brand}}<sc-if value="{{p.needsReview}}" hint-placeholder-val="{{false}}"> <span class="chip chip-review">Review</span></sc-if></td>
+            <td><span class="q-badge" style="{{p.qualStyle}}">{{p.qualLabel}}</span></td>
+            <td><span class="prob-badge" style="{{p.probStyle}}">{{p.probLabel}}</span><sc-if value="{{p.isParked}}" hint-placeholder-val="{{false}}"> <span class="chip chip-status">{{p.statusLabel}}</span></sc-if></td>
+            <td class="num">{{p.valueDisplay}}</td>
+            <td class="num">{{p.weightedDisplay}}</td>
+            <td>{{p.compNames}}</td>
+            <td class="{{p.diffClass}}" title="{{p.differentiator}}">{{p.diffShort}}</td>
             <td>{{p.category}}</td>
-            <td><span class="badge" style="{{p.badgeStyle}}">{{p.stage}}</span></td>
             <td>{{p.assignee}}</td>
             <td class="cap">{{p.priority}}</td>
             <td class="num">{{p.docs.length}}</td>
-            <td class="num">{{p.updates.length}}</td>
             <td class="{{p.staleClass}}">{{p.lastUpdateLabel}}</td>
           </tr>
         </sc-for>
@@ -800,17 +881,108 @@
         <div class="lock-note"><span class="lock-ico">🔒</span><span>View only · {{selected.ownerLabel}} can edit. You can still post updates and add docs.</span></div>
       </sc-if>
 
-      <div class="stage-track">
+      <div class="stage-track" role="group" aria-label="Pipeline stage">
         <sc-for list="{{selected.pills}}" as="pl" hint-placeholder-count="6">
-          <button class="pill" style="{{pl.style}}" onClick="{{pl.onClick}}" disabled="{{pl.disabled}}">{{pl.name}}</button>
+          <button class="pill" style="{{pl.style}}" onClick="{{pl.onClick}}" disabled="{{pl.disabled}}" title="{{pl.title}}" aria-pressed="{{pl.current}}">{{pl.name}}</button>
         </sc-for>
+        <sc-if value="{{selected.isParked}}" hint-placeholder-val="{{false}}"><span class="chip chip-status" style="align-self:center;">{{selected.statusLabel}}</span></sc-if>
       </div>
 
       <div class="dtabs">
-        <sc-for list="{{drawerTabs}}" as="t" hint-placeholder-count="4">
+        <sc-for list="{{drawerTabs}}" as="t" hint-placeholder-count="5">
           <button class="dtab" style="{{t.style}}" onClick="{{t.select}}">{{t.label}}<span class="dtab-n">{{t.count}}</span></button>
         </sc-for>
       </div>
+
+      <div class="{{tabPipelineCls}}">
+        <sc-if value="{{selected.needsReview}}" hint-placeholder-val="{{false}}">
+          <div class="review-note">
+            <strong>Needs review after the move to probability stages</strong>
+            <ul><sc-for list="{{selected.reviewItems}}" as="r" hint-placeholder-count="2"><li>{{r}}</li></sc-for></ul>
+            <sc-if value="{{selected.canEdit}}" hint-placeholder-val="{{false}}"><div><button class="mini-save" style="background:{{accent}}" onClick="{{selected.markReviewed}}">Mark as reviewed</button></div></sc-if>
+          </div>
+        </sc-if>
+
+        <div class="pl-block">
+          <h3 class="section-title">Qualification</h3>
+          <div class="pl-row"><span class="q-badge" style="{{selected.qualStyle}}">{{selected.qualLabel}}</span><span class="pl-meta">{{selected.qualMeta}}</span></div>
+          <div class="form-grid">
+            <div class="field"><span class="field-label">Intent call date</span><input class="field-input" type="date" value="{{selected.intentCallDate}}" onChange="{{selected.onIntentCallDate}}" disabled="{{selected.locked}}"></div>
+            <div class="field"><span class="field-label">Brief</span>
+              <sc-if value="{{selected.hasBriefDoc}}" hint-placeholder-val="{{false}}"><a class="doc-name" href="{{selected.briefHref}}" target="_blank" rel="noopener" style="padding:8px 0;">{{selected.briefName}}</a></sc-if>
+              <sc-if value="{{selected.noBriefDoc}}" hint-placeholder-val="{{true}}"><button class="btn-ghost" style="padding:8px 0;text-align:left;color:#2547f4;" onClick="{{selected.goAddBrief}}">No brief link yet · add it in Docs</button></sc-if>
+            </div>
+          </div>
+          <sc-if value="{{selected.isUnqualified}}" hint-placeholder-val="{{true}}">
+            <div class="pl-row">
+              <button class="btn-primary" style="background:{{accent}}" onClick="{{selected.markQualified}}" disabled="{{selected.qualifyDisabled}}">Mark as qualified</button>
+              <span class="pl-meta">{{selected.qualifyHint}}</span>
+            </div>
+          </sc-if>
+        </div>
+
+        <div class="pl-block">
+          <h3 class="section-title">Stage</h3>
+          <div class="pl-row"><span class="pl-big">{{selected.probText}}</span><span class="pl-meta">{{selected.weightText}}</span></div>
+          <div class="ladder" role="group" aria-label="Probability stages">
+            <sc-for list="{{selected.rungs}}" as="r" hint-placeholder-count="5">
+              <button class="rung" style="{{r.style}}" onClick="{{r.onClick}}" disabled="{{r.disabled}}" title="{{r.need}}" aria-pressed="{{r.current}}"><b class="rung-pct">{{r.label}}</b><span class="rung-name">{{r.name}}</span></button>
+            </sc-for>
+          </div>
+          <sc-if value="{{selected.hasNext}}" hint-placeholder-val="{{true}}">
+            <span class="field-label">{{selected.nextTitle}}</span>
+            <ul class="checklist">
+              <sc-for list="{{selected.nextChecks}}" as="c" hint-placeholder-count="2"><li class="{{c.cls}}"><i aria-hidden="true">{{c.icon}}</i><span>{{c.label}}</span></li></sc-for>
+            </ul>
+          </sc-if>
+          <sc-if value="{{selected.atTop}}" hint-placeholder-val="{{false}}"><div class="pl-meta">Contract signed — this deal is won.</div></sc-if>
+          <span class="field-label">Status</span>
+          <div class="status-row">
+            <sc-for list="{{selected.statusOpts}}" as="o" hint-placeholder-count="3"><button class="pill" style="{{o.style}}" onClick="{{o.onClick}}" disabled="{{o.disabled}}" aria-pressed="{{o.current}}">{{o.label}}</button></sc-for>
+          </div>
+          <div class="form-grid">
+            <div class="field field-wide"><span class="field-label">Engagement evidence · needed for 50%</span><textarea class="field-input field-textarea" rows="2" maxLength="2000" placeholder="Calls taken, materials shared, reviews done…" value="{{selected.engagementNote}}" onChange="{{selected.onEngagementNote}}" disabled="{{selected.locked}}"></textarea></div>
+            <div class="field"><span class="field-label">Main decision maker · 90%</span><input class="field-input" maxLength="200" placeholder="Name, role" value="{{selected.decisionMaker}}" onChange="{{selected.onDecisionMaker}}" disabled="{{selected.locked}}"></div>
+            <div class="field" style="justify-content:flex-end;gap:8px;">
+              <label class="check-row"><input type="checkbox" checked="{{selected.scriptApproved}}" onChange="{{selected.onScriptApproved}}" disabled="{{selected.locked}}"><span>Script approved by decision maker</span></label>
+              <label class="check-row"><input type="checkbox" checked="{{selected.budgetApproved}}" onChange="{{selected.onBudgetApproved}}" disabled="{{selected.locked}}"><span>Budget approved</span></label>
+            </div>
+            <div class="field field-wide"><span class="field-label">Confirmation · 90%</span><input class="field-input" maxLength="2000" placeholder="Email, PO, verbal yes on call…" value="{{selected.confirmationNote}}" onChange="{{selected.onConfirmationNote}}" disabled="{{selected.locked}}"></div>
+          </div>
+          <span class="field-label">Stage history</span>
+          <div class="hist">
+            <sc-for list="{{selected.history}}" as="h" hint-placeholder-count="2"><div class="{{h.cls}}"><b>{{h.title}}</b> · {{h.meta}}<sc-if value="{{h.hasNote}}" hint-placeholder-val="{{false}}"><div>{{h.note}}</div></sc-if></div></sc-for>
+            <sc-if value="{{selected.historyEmpty}}" hint-placeholder-val="{{false}}"><div class="empty">No stage changes yet.</div></sc-if>
+          </div>
+        </div>
+
+        <div class="pl-block">
+          <h3 class="section-title">Competition</h3>
+          <sc-for list="{{selected.competitors}}" as="c" hint-placeholder-count="0">
+            <div class="comp-item">
+              <sc-if value="{{c.notEditing}}" hint-placeholder-val="{{true}}"><span class="comp-name">vs {{c.name}}</span><span class="comp-notes" title="{{c.notes}}">{{c.notes}}</span><sc-if value="{{c.canEdit}}" hint-placeholder-val="{{false}}"><button class="row-edit" onClick="{{c.edit}}">Edit</button><button class="row-remove" style="margin-left:0" onClick="{{c.remove}}" aria-label="Remove competitor">×</button></sc-if></sc-if>
+              <sc-if value="{{c.isEditing}}" hint-placeholder-val="{{false}}"><div class="edit-box"><div class="comp-add"><input class="field-input" maxLength="120" value="{{compEdit.name}}" onChange="{{setCompEditName}}" aria-label="Competitor name"><input class="field-input" maxLength="500" value="{{compEdit.notes}}" onChange="{{setCompEditNotes}}" aria-label="Notes"><span></span></div><div class="edit-actions"><button class="btn-ghost" onClick="{{cancelCompEdit}}">Cancel</button><button class="mini-save" style="background:{{accent}}" onClick="{{saveCompEdit}}">Done</button></div></div></sc-if>
+            </div>
+          </sc-for>
+          <sc-if value="{{selected.competitorsEmpty}}" hint-placeholder-val="{{true}}"><div class="empty">No competitors recorded yet.</div></sc-if>
+          <sc-if value="{{selected.canEdit}}" hint-placeholder-val="{{false}}">
+            <div class="comp-add">
+              <input class="field-input" list="competitor-names" maxLength="120" placeholder="Competitor" value="{{compDraft.name}}" onChange="{{setCompDraftName}}" onKeyDown="{{compDraftKey}}" aria-label="Competitor name">
+              <input class="field-input" maxLength="500" placeholder="Notes (optional)" value="{{compDraft.notes}}" onChange="{{setCompDraftNotes}}" onKeyDown="{{compDraftKey}}" aria-label="Competitor notes">
+              <button class="post-btn" style="background:{{accent}}" onClick="{{selected.addCompetitor}}">Add</button>
+            </div>
+          </sc-if>
+          <sc-if value="{{hasCompError}}" hint-placeholder-val="{{false}}"><div class="err">{{compError}}</div></sc-if>
+          <label class="check-row"><input type="checkbox" checked="{{selected.competitorsUnknown}}" onChange="{{selected.onCompetitorsUnknown}}" disabled="{{selected.locked}}"><span>Not known yet — we asked, but don't know who we're up against</span></label>
+        </div>
+
+        <div class="pl-block">
+          <h3 class="section-title">Our differentiator</h3>
+          <textarea class="field-input field-textarea" rows="3" maxLength="2000" placeholder="Why this client should pick us over these competitors" value="{{selected.differentiator}}" onChange="{{selected.onDifferentiator}}" disabled="{{selected.locked}}" aria-label="Our differentiator"></textarea>
+          <sc-if value="{{selected.diffMissing}}" hint-placeholder-val="{{false}}"><div class="warn-note">No differentiator yet — it's needed before this deal can reach 50%.</div></sc-if>
+        </div>
+      </div>
+
       <div class="{{tabDetailsCls}}">
       <div class="flag-box" style="{{selected.flagBoxStyle}}">
         <span class="field-label">Flag for the team</span>
@@ -827,7 +999,7 @@
         <div class="field"><span class="field-label">Milestone date · {{selected.msHint}}</span><input class="field-input" type="date" value="{{selected.milestoneDate}}" onChange="{{selected.onMilestoneDate}}" disabled="{{selected.locked}}"></div>
         <div class="field field-wide"><span class="field-label">Assigned to · pick one or more</span><div class="assign-row"><sc-for list="{{selected.assignChips}}" as="a" hint-placeholder-count="3"><button class="tag-chip" style="{{a.style}}" onClick="{{a.toggle}}" disabled="{{a.disabled}}">{{a.name}}</button></sc-for><sc-if value="{{selected.canEdit}}" hint-placeholder-val="{{false}}"><input class="field-input assign-new" placeholder="+ add name, Enter" value="{{assignNewText}}" onChange="{{setAssignNewText}}" onKeyDown="{{selected.assignNewKey}}"></sc-if></div></div>
         <div class="field"><span class="field-label">Priority</span><select class="field-input" value="{{selected.priority}}" onChange="{{selected.onPriority}}" disabled="{{selected.locked}}"><option value="">None</option><sc-for list="{{priorities}}" as="pr" hint-placeholder-count="3"><option value="{{pr}}">{{pr}}</option></sc-for></select></div>
-        <div class="field"><span class="field-label">Deal value (₹)</span><input class="field-input" value="{{selected.value}}" onChange="{{selected.onValue}}" disabled="{{selected.locked}}"></div>
+        <div class="field"><span class="field-label">Deal value (₹)</span><input class="field-input" placeholder="e.g. 12L, 1.5Cr or 500000" value="{{selected.value}}" onChange="{{selected.onValue}}" disabled="{{selected.locked}}"><sc-if value="{{hasValueError}}" hint-placeholder-val="{{false}}"><span class="err">{{valueError}}</span></sc-if><sc-if value="{{selected.hasValueNote}}" hint-placeholder-val="{{false}}"><span class="field-hint">Originally typed as "{{selected.valueNote}}"</span></sc-if></div>
         <div class="field"><span class="field-label">Source</span><input class="field-input" value="{{selected.source}}" onChange="{{selected.onSource}}" disabled="{{selected.locked}}"></div>
         <div class="field"><span class="field-label">Contact person</span><input class="field-input" value="{{selected.contactPerson}}" onChange="{{selected.onContactPerson}}" disabled="{{selected.locked}}"></div>
         <div class="field"><span class="field-label">Contact email</span><input class="field-input" value="{{selected.contactEmail}}" onChange="{{selected.onContactEmail}}" disabled="{{selected.locked}}"></div>
@@ -869,7 +1041,7 @@
             </div></sc-if>
           </div>
         </sc-for>
-        <sc-if value="{{selected.briefDocsEmpty}}" hint-placeholder-val="{{false}}"><div class="empty">No brief docs yet. Add one below with type "Brief".</div></sc-if>
+        <sc-if value="{{selected.briefDocsEmpty}}" hint-placeholder-val="{{false}}"><div class="empty">No brief yet. Paste its link below with type "Brief".</div></sc-if>
       </div>
 
       <div class="section">
@@ -886,9 +1058,8 @@
         <sc-if value="{{selected.otherDocsEmpty}}" hint-placeholder-val="{{false}}"><div class="empty">No documents yet.</div></sc-if>
         <div class="doc-form">
           <select class="field-input" value="{{docDraft.type}}" onChange="{{setDocType}}"><sc-for list="{{docTypes}}" as="t" hint-placeholder-count="5"><option value="{{t}}">{{t}}</option></sc-for></select>
-          <input class="field-input" placeholder="Document name" value="{{docDraft.name}}" onChange="{{setDocName}}">
-          <input class="field-input full" placeholder="Paste a link (Drive, Dropbox, Figma…)" value="{{docDraft.url}}" onChange="{{setDocUrl}}">
-          <label class="file-pick full"><input type="file" onChange="{{onDocFile}}" style="display:none"><span>{{docFileLabel}}</span></label>
+          <input class="field-input" placeholder="Name (optional)" value="{{docDraft.name}}" onChange="{{setDocName}}" aria-label="Document name">
+          <input class="field-input full" type="url" inputMode="url" placeholder="Paste the document link (Drive, Dropbox, Figma…)" value="{{docDraft.url}}" onChange="{{setDocUrl}}" onKeyDown="{{docUrlKey}}" aria-label="Document link">
           <sc-if value="{{hasDocError}}" hint-placeholder-val="{{false}}"><div class="err full">{{docError}}</div></sc-if>
           <button class="post-btn full" style="background:{{accent}}" onClick="{{addDoc}}">{{docBtnLabel}}</button>
         </div>
@@ -957,7 +1128,7 @@
         <div class="field field-wide"><span class="field-label">Brief · 2 lines</span><textarea class="field-input field-textarea" rows="2" maxLength="220" placeholder="What the brand wants, in two lines" value="{{draft.brief}}" onChange="{{setDraftBrief}}"></textarea></div>
         <div class="field field-wide"><span class="field-label">Assigned to · pick one or more</span><div class="assign-row"><sc-for list="{{draftAssignChips}}" as="a" hint-placeholder-count="3"><button class="tag-chip" style="{{a.style}}" onClick="{{a.toggle}}">{{a.name}}</button></sc-for><input class="field-input assign-new" placeholder="+ add name, Enter" value="{{assignNewText}}" onChange="{{setAssignNewText}}" onKeyDown="{{draftAssignNewKey}}"></div></div>
         <div class="field"><span class="field-label">Priority</span><select class="field-input" value="{{draft.priority}}" onChange="{{setDraftPriority}}"><option value="">None</option><sc-for list="{{priorities}}" as="pr" hint-placeholder-count="3"><option value="{{pr}}">{{pr}}</option></sc-for></select></div>
-        <div class="field"><span class="field-label">Deal value (₹)</span><input class="field-input" value="{{draft.value}}" onChange="{{setDraftValue}}"></div>
+        <div class="field"><span class="field-label">Deal value (₹)</span><input class="field-input" placeholder="e.g. 12L, 1.5Cr or 500000" value="{{draft.value}}" onChange="{{setDraftValue}}"></div>
         <div class="field"><span class="field-label">Source</span><input class="field-input" value="{{draft.source}}" onChange="{{setDraftSource}}"></div>
         <div class="field"><span class="field-label">Contact person</span><input class="field-input" value="{{draft.contactPerson}}" onChange="{{setDraftContactPerson}}"></div>
         <div class="field"><span class="field-label">Contact email</span><input class="field-input" value="{{draft.contactEmail}}" onChange="{{setDraftContactEmail}}"></div>
@@ -966,6 +1137,8 @@
         <div class="field"><span class="field-label">Next milestone</span><input class="field-input" placeholder="e.g. Send intro deck" value="{{draft.nextAction}}" onChange="{{setDraftNextAction}}"></div>
         <div class="field"><span class="field-label">Milestone date</span><input class="field-input" type="date" value="{{draft.nextActionDue}}" onChange="{{setDraftNextActionDue}}"></div>
       </div>
+      <p class="field-hint" style="margin:14px 0 0;">New prospects start as Unqualified. Qualify them once the intent call has happened and the brief is in.</p>
+      <sc-if value="{{hasDraftError}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top:8px;">{{draftError}}</div></sc-if>
       <div class="modal-actions">
         <button class="btn-ghost" onClick="{{closeAdd}}">Cancel</button>
         <button class="btn-primary" style="background:{{accent}}" onClick="{{addProspect}}">Add prospect</button>
@@ -1045,12 +1218,12 @@
         <h2 class="modal-title">Master access</h2>
         <button class="icon-btn" onClick="{{closePin}}" aria-label="Close">×</button>
       </div>
-      <p class="drawer-sub" style="margin:0 0 14px;">Masters can edit every prospect, manage stages and the team, and remove anything.</p>
-      <div class="field"><span class="field-label">Master PIN</span><input class="field-input" type="password" value="{{pinInput}}" onChange="{{setPinInput}}" onKeyDown="{{pinKey}}"></div>
-      <sc-if value="{{pinError}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top:8px;">Wrong PIN.</div></sc-if>
+      <p class="drawer-sub" style="margin:0 0 14px;">Masters can edit every prospect, override stage gates with a reason, manage the team, and remove anything.</p>
+      <div class="field"><span class="field-label">Master PIN</span><input class="field-input" type="password" autocomplete="current-password" value="{{pinInput}}" onChange="{{setPinInput}}" onKeyDown="{{pinKey}}"></div>
+      <sc-if value="{{hasPinError}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top:8px;">{{pinError}}</div></sc-if>
       <div class="modal-actions">
         <button class="btn-ghost" onClick="{{closePin}}">Cancel</button>
-        <button class="btn-primary" style="background:{{accent}}" onClick="{{unlockMaster}}">Unlock</button>
+        <button class="btn-primary" style="background:{{accent}}" onClick="{{unlockMaster}}" disabled="{{pinChecking}}">{{pinBtnLabel}}</button>
       </div>
     </div>
   </div>
@@ -1136,6 +1309,93 @@
   </div>
 </sc-if>
 
+<sc-if value="{{gateOpen}}" hint-placeholder-val="{{false}}">
+  <div class="scrim">
+    <div class="modal" style="width:min(560px,calc(100% - 32px));" role="dialog" aria-modal="true" aria-label="{{gate.title}}">
+      <div class="modal-head">
+        <h2 class="modal-title">{{gate.title}}</h2>
+        <button class="icon-btn" onClick="{{gate.close}}" aria-label="Close">×</button>
+      </div>
+      <p class="drawer-sub" style="margin:0;">{{gate.sub}}</p>
+
+      <sc-if value="{{gate.isForward}}" hint-placeholder-val="{{true}}">
+        <ul class="checklist" style="margin-top:14px;">
+          <sc-for list="{{gate.checks}}" as="c" hint-placeholder-count="2"><li class="{{c.cls}}"><i aria-hidden="true">{{c.icon}}</i><span>{{c.label}}</span></li></sc-for>
+        </ul>
+        <sc-if value="{{gate.viewOnly}}" hint-placeholder-val="{{false}}"><div class="lock-note" style="margin-top:12px;">View only · {{gate.ownerLabel}} can move this deal.</div></sc-if>
+        <sc-if value="{{gate.canFill}}" hint-placeholder-val="{{true}}">
+          <div class="gate-section">
+            <sc-if value="{{gate.needIntent}}" hint-placeholder-val="{{false}}">
+              <div class="field"><span class="field-label">Intent call date</span><input class="field-input" type="date" value="{{gate.intentCallDate}}" onChange="{{gate.onIntent}}"></div>
+            </sc-if>
+            <sc-if value="{{gate.showDoc}}" hint-placeholder-val="{{false}}">
+              <div class="field"><span class="field-label">Add the {{gate.docType}} document</span>
+                <div class="doc-form">
+                  <input class="field-input" placeholder="Name (optional)" value="{{gate.docName}}" onChange="{{gate.onDocName}}" aria-label="Document name">
+                  <input class="field-input full" type="url" inputMode="url" placeholder="Paste the document link (Drive, Dropbox…)" value="{{gate.docUrl}}" onChange="{{gate.onDocUrl}}" aria-label="Document link">
+                  <button class="post-btn full" style="background:{{accent}}" onClick="{{gate.addDoc}}">{{gate.docBtnLabel}}</button>
+                </div>
+              </div>
+            </sc-if>
+            <sc-if value="{{gate.needEngagement}}" hint-placeholder-val="{{false}}">
+              <div class="field"><span class="field-label">Engagement evidence</span><textarea class="field-input field-textarea" rows="2" maxLength="2000" placeholder="Calls taken, materials shared, reviews done…" value="{{gate.engagementNote}}" onChange="{{gate.onEngagement}}"></textarea></div>
+            </sc-if>
+            <sc-if value="{{gate.needDiff}}" hint-placeholder-val="{{false}}">
+              <div class="field"><span class="field-label">Our differentiator</span><textarea class="field-input field-textarea" rows="2" maxLength="2000" placeholder="Why this client should pick us" value="{{gate.differentiator}}" onChange="{{gate.onDiff}}"></textarea></div>
+            </sc-if>
+            <sc-if value="{{gate.needCompetitors}}" hint-placeholder-val="{{false}}">
+              <div class="field"><span class="field-label">Who are we up against?</span>
+                <sc-for list="{{gate.comps}}" as="c" hint-placeholder-count="0"><div class="comp-item"><span class="comp-name">vs {{c.name}}</span><span class="comp-notes">{{c.notes}}</span><button class="row-remove" onClick="{{c.remove}}" aria-label="Remove competitor">×</button></div></sc-for>
+                <div class="comp-add">
+                  <input class="field-input" list="competitor-names" maxLength="120" placeholder="Competitor" value="{{gate.compName}}" onChange="{{gate.onCompName}}" aria-label="Competitor name">
+                  <input class="field-input" maxLength="500" placeholder="Notes (optional)" value="{{gate.compNotes}}" onChange="{{gate.onCompNotes}}" aria-label="Competitor notes">
+                  <button class="post-btn" style="background:{{accent}}" onClick="{{gate.addComp}}">Add</button>
+                </div>
+                <label class="check-row"><input type="checkbox" checked="{{gate.competitorsUnknown}}" onChange="{{gate.onUnknown}}"><span>Not known yet</span></label>
+              </div>
+            </sc-if>
+            <sc-if value="{{gate.needDecisionMaker}}" hint-placeholder-val="{{false}}">
+              <div class="field"><span class="field-label">Main decision maker</span><input class="field-input" maxLength="200" placeholder="Name, role" value="{{gate.decisionMaker}}" onChange="{{gate.onDecisionMaker}}"></div>
+            </sc-if>
+            <sc-if value="{{gate.needScript}}" hint-placeholder-val="{{false}}">
+              <label class="check-row"><input type="checkbox" checked="{{gate.scriptApproved}}" onChange="{{gate.onScript}}"><span>The decision maker said yes to the script</span></label>
+            </sc-if>
+            <sc-if value="{{gate.needBudget}}" hint-placeholder-val="{{false}}">
+              <label class="check-row"><input type="checkbox" checked="{{gate.budgetApproved}}" onChange="{{gate.onBudget}}"><span>Budget is approved</span></label>
+            </sc-if>
+            <sc-if value="{{gate.needConfirmation}}" hint-placeholder-val="{{false}}">
+              <div class="field"><span class="field-label">Confirmation</span><input class="field-input" maxLength="2000" placeholder="Email, PO, verbal yes on call…" value="{{gate.confirmationNote}}" onChange="{{gate.onConfirmation}}"></div>
+            </sc-if>
+          </div>
+        </sc-if>
+        <sc-if value="{{gate.canOverride}}" hint-placeholder-val="{{false}}">
+          <div class="override-box gate-section">
+            <span class="field-label">Master override</span>
+            <textarea class="field-input field-textarea" rows="2" maxLength="2000" placeholder="Why skip the gate? This shows in the activity feed." value="{{gate.reason}}" onChange="{{gate.onReason}}" aria-label="Override reason"></textarea>
+          </div>
+        </sc-if>
+        <sc-if value="{{gate.needMasterHint}}" hint-placeholder-val="{{false}}"><p class="field-hint" style="margin:12px 0 0;">Can't meet the gate yet? A Master can override it with a reason.</p></sc-if>
+      </sc-if>
+
+      <sc-if value="{{gate.wantsNote}}" hint-placeholder-val="{{false}}">
+        <div class="field gate-section"><span class="field-label">{{gate.noteLabel}}</span><input class="field-input" maxLength="1000" placeholder="{{gate.notePlaceholder}}" value="{{gate.note}}" onChange="{{gate.onNote}}" onKeyDown="{{gate.noteKey}}"></div>
+      </sc-if>
+
+      <sc-if value="{{gate.hasError}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top:10px;">{{gate.error}}</div></sc-if>
+      <div class="modal-actions">
+        <button class="btn-ghost" onClick="{{gate.close}}">Cancel</button>
+        <sc-if value="{{gate.canAct}}" hint-placeholder-val="{{true}}"><button class="btn-primary" style="background:{{accent}}" onClick="{{gate.confirm}}" disabled="{{gate.confirmDisabled}}">{{gate.confirmLabel}}</button></sc-if>
+      </div>
+    </div>
+  </div>
+</sc-if>
+
+<datalist id="competitor-names">
+  <sc-for list="{{competitorOptions}}" as="c" hint-placeholder-count="0">
+    <option value="{{c}}"></option>
+  </sc-for>
+</datalist>
+
 <datalist id="priority-options">
   <sc-for list="{{priorities}}" as="pr" hint-placeholder-count="3">
     <option value="{{pr}}"></option>
@@ -1154,14 +1414,15 @@ const EMAILJS_PUBLIC_KEY = '';
 // Send mail from each person's OWN Gmail — paste your Google OAuth Client ID:
 const GOOGLE_CLIENT_ID = '943423733158-lh7mk17a3ek8dfphsiu3ftnh7fdtqa3d.apps.googleusercontent.com';     // e.g. '1234-abc.apps.googleusercontent.com'
 const GMAIL_FUNCTIONS = ['clever-responder', 'gmail'];   // Supabase Edge Function name(s) — first that exists is used
-const MASTER_PIN = '2026';       // ← change this: PIN for master edit access
+// Master PIN is checked by the server (/api/master, MASTER_PIN env var) — it is not in this page.
 // ▲
+const PL = window.AtomPipeline;   // shared pipeline rules (pipeline.js) — same code the server runs
 const CATEGORIES = ['Campaign','Social','Ngen','Chopshop'];
-const DOC_TYPES = ['Brief','Deck','Proposal','Contract','Other'];
+const DOC_TYPES = ['Brief','Deck','Proposal','Contract','Script','Other'];
 const MAIL_TABLE = 'atom_mail';
-const DOC_BUCKET = 'atom-docs';
 const MASTER_KEY = 'atom-wip-master';
-const STAGES = ['New','Contacted','Pitch','Proposal','Negotiation','Won','Lost'];
+const MASTER_PIN_KEY = 'atom-wip-master-pin';
+const STAGES = [];   // legacy free-form stages are replaced by the fixed probability ladder (pipeline.js)
 const PRIORITIES = ['High','Medium','Low'];
 const PALETTE = ['#2547f4','#173099','#558a42','#c9a82d','#a63244','#6a9bcc','#8a8e99','#0f172a'];
 
@@ -1186,7 +1447,12 @@ function neonClient() {
       return { data: j, error: null };
     } catch (e) { return { data: null, error: { message: e.message, context: { status: 0, json: async () => ({}) } } }; }
   };
-  const post = (path, body) => call(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const post = (path, body, withMaster) => {
+    const headers = { 'Content-Type': 'application/json' };
+    // Board saves carry the Master PIN (verified server-side) so gate overrides can be authorised.
+    if (withMaster) { try { const pin = localStorage.getItem(MASTER_PIN_KEY); if (pin) headers['X-Master-Pin'] = pin; } catch (e) {} }
+    return call(path, { method: 'POST', headers, body: JSON.stringify(body) });
+  };
   let lastTs = '';
   const track = (rows) => { (rows || []).forEach(r => { if (r.updated_at && r.updated_at > lastTs) lastTs = r.updated_at; }); };
   const client = {
@@ -1196,17 +1462,9 @@ function neonClient() {
           const run = (keys) => call('/board' + (keys ? '?keys=' + encodeURIComponent(keys.join(',')) : '')).then(res => { if (!keys) track(res.data); return res; });
           return { then: (a, b) => run(null).then(a, b), in: (col, keys) => run(keys) };
         },
-        upsert(rows) { return post('/board', { rows }); },
+        upsert(rows) { return post('/board', { rows }, true); },
         insert(rows) { return post('/mail', { rows }); }
       };
-    },
-    storage: {
-      from() {
-        return {
-          upload: (path, file) => call('/upload?path=' + encodeURIComponent(path), { method: 'POST', headers: { 'Content-Type': file.type || 'application/octet-stream' }, body: file }),
-          getPublicUrl: (path) => ({ data: { publicUrl: location.origin + API_BASE + '/file?path=' + encodeURIComponent(path) } })
-        };
-      }
     },
     functions: { invoke: (name, opts) => post('/gmail', (opts && opts.body) || {}) },
     channel() {
@@ -1246,7 +1504,7 @@ function mergeActivity(a, b) {
   return [...m.values()].sort((x, y) => (y.ts || 0) - (x.ts || 0)).slice(0, 200);
 }
 function mergeIds(a, b) { return [...new Set([...(a || []), ...(b || [])])].slice(-1000); }
-const MG = { stages: { label: 'Stages', one: 'stage', field: 'stage' }, categories: { label: 'Categories', one: 'category', field: 'category' }, priorities: { label: 'Priorities', one: 'priority', field: 'priority' }, docTypes: { label: 'Doc types', one: 'doc type', field: 'docType' } };
+const MG = { categories: { label: 'Categories', one: 'category', field: 'category' }, priorities: { label: 'Priorities', one: 'priority', field: 'priority' }, docTypes: { label: 'Doc types', one: 'doc type', field: 'docType' } };
 function pickShared(d) { const o = {}; SHARED.forEach(k => { if (d[k] !== undefined) o[k] = d[k]; }); return o; }
 function timeAgo(ts) {
   const m = Math.floor((Date.now() - ts) / 60000);
@@ -1285,9 +1543,21 @@ function cleanPriorityList(list) {
 function normKey(k, v) {
   if (k === 'priorities') return cleanPriorityList(v);
   if (k === 'nextId') return Number(v) || 1;
-  if (k === 'prospects') return dedupeIds(toArr(v).map(p => ({ brand:'', stage:'New', assignee:'', priority:'', value:'', contactPerson:'', contactEmail:'', source:'', tags:'', category:'', brief:'', scope:'', createdBy:'', added:'', lastUpdateLabel:'', stalled:false, ...p, docs: toArr(p.docs), updates: toArr(p.updates), deliverables: toArr(p.deliverables), priority: fixPriority(p.priority) })));
+  if (k === 'prospects') return dedupeIds(toArr(v).filter(p => p && typeof p === 'object').map(normProspect));
   if (k === 'people') return toArr(v).map(x => typeof x === 'string' ? { name: x, email: '' } : { name: String(x.name ?? ''), email: String(x.email ?? '') }).filter(x => x.name);
   return toArr(v);
+}
+function normProspect(p) {
+  let x = { brand:'', assignee:'', priority:'', value:'', contactPerson:'', contactEmail:'', source:'', tags:'', category:'', brief:'', scope:'', createdBy:'', added:'', lastUpdateLabel:'', stalled:false, ...p,
+    docs: toArr(p.docs), updates: toArr(p.updates), deliverables: toArr(p.deliverables), priority: fixPriority(p.priority) };
+  // Safety net for records the one-time migration hasn't reached yet: same rules, deterministic, not saved until touched.
+  if (PL.isLegacy(x)) x = PL.migrateProspect({ ...x, stage: x.stage == null ? 'New' : x.stage }, { now: Number(x._u) || 1 }).prospect;
+  return { ...x,
+    status: PL.statusOf(x),
+    stage: x.qualification === 'qualified' ? x.stage : null,
+    dealValue: x.dealValue == null || x.dealValue === '' || !isFinite(Number(x.dealValue)) ? null : Number(x.dealValue),
+    competitors: toArr(x.competitors).filter(c => c && typeof c === 'object').map(c => ({ name: String(c.name ?? ''), notes: String(c.notes ?? '') })),
+    stageHistory: toArr(x.stageHistory), reviewReasons: toArr(x.reviewReasons) };
 }
 function normShared(d) { const o = {}; SHARED.forEach(k => { if (k === 'nextId' && (!d || d[k] == null)) return; if ((k === 'stages' || k === 'priorities' || k === 'categories' || k === 'docTypes') && (!d || d[k] == null)) return; o[k] = normKey(k, d ? d[k] : undefined); }); return o; }
 function stableStr(v) {
@@ -1347,7 +1617,7 @@ class Component extends DCLogic {
     stages: [...STAGES],
     categories: [...CATEGORIES],
     docTypes: [...DOC_TYPES],
-    mgOpen: false, mgTab: 'stages', mgDrafts: {}, mgNew: '',
+    mgOpen: false, mgTab: 'categories', mgDrafts: {}, mgNew: '',
     delivDrafts: {}, docEdit: null, updEdit: null, updEditText: '', nameDrafts: {},
     catOpen: false, catDrafts: {}, newCatName: '',
     priorities: [...PRIORITIES],
@@ -1370,18 +1640,22 @@ class Component extends DCLogic {
     syncStatus: 'local',
     filterCategory: '',
     isMaster: false,
-    pinOpen: false, pinInput: '', pinError: false,
+    pinOpen: false, pinInput: '', pinError: '',
     teamOpen: false, newPerson: { name: '', email: '' },
     newDeliverable: '',
-    docDraft: { type: 'Brief', name: '', url: '' }, docFileName: '', docError: '', uploading: false,
+    docDraft: { type: 'Brief', name: '', url: '' }, docError: '',
     emailTagged: true,
     assignNewText: '',
     canInstall: false, isStandalone: false,
     pushOn: (() => { try { return !!localStorage.getItem('atom-push-name') && typeof Notification !== 'undefined' && Notification.permission === 'granted'; } catch (e) { return false; } })(),
     mStage: null, mActivityOpen: false, mMoreOpen: false,
-    drawerTab: 'details', filtersOpen: false,
+    drawerTab: 'pipeline', filtersOpen: false,
+    filterQual: '', filterStage: '', filterCompetitor: '', filterNoDiff: false, filterReview: false,
+    sortKey: '', sortDir: 'desc',
+    gate: null, cardDropTarget: null,
+    compDraft: { name: '', notes: '' }, compEdit: null, compError: '',
+    valueError: '', draftError: '', pinChecking: false,
     activity: [], deletedIds: [], liveOpen: false, liveSeenTs: Date.now(),
-    renamingStage: null, stageRenameText: '', stageDropTarget: null, touchMoving: null,
     gmailEmail: (() => { try { return localStorage.getItem('atom-gmail') || ''; } catch (e) { return ''; } })(),
     edits: {},
     emailDrafts: {},
@@ -1412,29 +1686,9 @@ class Component extends DCLogic {
     this._installed = () => { window.__atomInstallEvt = null; this.setState({ canInstall: false, isStandalone: true }); this.showToast({ from: '✓ Installed', verb: '', prospectBrand: 'Prospects', text: 'Open it from your apps / home screen.' }); };
     window.addEventListener('beforeinstallprompt', this._bip);
     window.addEventListener('appinstalled', this._installed);
-    this._tMove = (e) => {
-      const t = e.touches && e.touches[0]; if (!t) return;
-      if (this._press && !this._touchStage) {
-        if (Math.abs(t.clientX - this._press.x) > 10 || Math.abs(t.clientY - this._press.y) > 10) { clearTimeout(this._press.timer); this._press = null; }
-        return;
-      }
-      if (!this._touchStage) return;
-      e.preventDefault();
-      const el = document.elementFromPoint(t.clientX, t.clientY);
-      const col = el && el.closest && el.closest('[data-stage]');
-      const target = col ? col.getAttribute('data-stage') : null;
-      if (target !== this.state.stageDropTarget) this.setState({ stageDropTarget: target });
-      const k = document.querySelector('.kanban');
-      if (k) { const r = k.getBoundingClientRect(); if (t.clientX > r.right - 40) k.scrollLeft += 12; else if (t.clientX < r.left + 40) k.scrollLeft -= 12; }
-    };
-    this._tEnd = () => {
-      if (this._press) { clearTimeout(this._press.timer); this._press = null; }
-      if (!this._touchStage) return;
-      const from = this._touchStage, to = this.state.stageDropTarget;
-      this._touchStage = null; this._dragStage = null;
-      this.setState({ stageDropTarget: null, touchMoving: null });
-      if (to && to !== from) this.dropStage(from, to);
-    };
+    // Cards move between stages by drag on desktop and from the detail panel on mobile; no column reordering.
+    this._tMove = () => {};
+    this._tEnd = () => {};
     document.addEventListener('touchmove', this._tMove, { passive: false });
     document.addEventListener('touchend', this._tEnd);
     document.addEventListener('touchcancel', this._tEnd); this.init(); }
@@ -1446,7 +1700,7 @@ class Component extends DCLogic {
     this._seen = new Set(((stored && stored.notifications) || []).map(n => n.id));
     if (stored) { this._remote = true; this.setState(normShared(stored)); }
     else { this.persist(); }
-    try { if (localStorage.getItem(MASTER_KEY) === '1') this.setState({ isMaster: true }); } catch (e) {}
+    try { if (localStorage.getItem(MASTER_KEY) === '1' && localStorage.getItem(MASTER_PIN_KEY)) { this.setState({ isMaster: true }); this.verifyStoredMaster(); } } catch (e) {}
     this._loaded = true;
     try { const v = localStorage.getItem(VIEWER_KEY); if (v) this.setState({ viewerName: v }); } catch (e) {}
     this._onStorage = (e) => {
@@ -1466,16 +1720,30 @@ class Component extends DCLogic {
     if (stableStr(pr) === stableStr(s.priorities) && !badP) return;
     this.setState({ priorities: pr, prospects: badP ? s.prospects.map(p => fixPriority(p.priority) === (p.priority || '') ? p : { ...p, priority: fixPriority(p.priority) }) : s.prospects });
   }
-  ensurePitch() {
-    try { if (localStorage.getItem('atom-pitch-added') === '1') return; localStorage.setItem('atom-pitch-added', '1'); } catch (e) {}
+  // The gates depend on these doc types existing (Brief to qualify, Contract to win, Script at 90%).
+  ensureDocTypes() {
     this.setState(s => {
-      if (s.stages.some(x => /^pitch$/i.test(x))) return null;
-      const st = [...s.stages];
-      const ci = st.findIndex(x => /^contacted$/i.test(x)), pi = st.findIndex(x => /^proposal$/i.test(x));
-      st.splice(ci >= 0 ? ci + 1 : (pi >= 0 ? pi : st.length), 0, 'Pitch');
-      return { stages: st };
+      const missing = PL.REQUIRED_DOC_TYPES.filter(t => !s.docTypes.some(x => String(x).toLowerCase() === t.toLowerCase()));
+      return missing.length ? { docTypes: [...s.docTypes, ...missing] } : null;
     });
   }
+  // The server refused some prospect changes (gate not met, invalid data, outdated page):
+  // tell the person and put the stored versions back on screen.
+  onRejected = async (rej) => {
+    const first = rej[0] || {};
+    this.showToast({ from: '⚠ Not saved', verb: '', prospectBrand: rej.map(r => r.brand).filter(Boolean).join(', '), text: String(first.error || 'The server refused this change.').slice(0, 200) });
+    if (!this._sb) return;
+    const { data, error } = await this._sb.from(TABLE).select('key,data').in('key', ['prospects']);
+    if (error || !data) return;
+    const row = data.find(r => r.key === 'prospects');
+    const server = normKey('prospects', row ? row.data : []);
+    const ids = new Set(rej.map(r => r.id));
+    this._remote = true;
+    this.setState(s => ({
+      prospects: s.prospects.filter(p => !ids.has(p.id) || server.some(x => x.id === p.id)).map(p => ids.has(p.id) ? server.find(x => x.id === p.id) : p),
+      gate: s.gate && ids.has(s.gate.id) ? null : s.gate
+    }));
+  };
   componentDidUpdate(prev) {
     if (this._inited && ((prev.supabaseUrl || '') !== (this.props.supabaseUrl || '') || (prev.supabaseAnonKey || '') !== (this.props.supabaseAnonKey || ''))) this.connectRemote();
   }
@@ -1489,7 +1757,7 @@ class Component extends DCLogic {
     this._synced = false; this._rd = undefined; this._dirty = new Set(); this._sentHist = {};
     const url = (this.props.supabaseUrl || SUPABASE_URL || '').trim().replace(/\/+$/, '');
     const key = (this.props.supabaseAnonKey || SUPABASE_ANON_KEY || '').trim();
-    if (BACKEND !== 'neon' && (!url || !key)) { this.setState({ syncStatus: (url || key) ? 'error' : 'local' }); setTimeout(() => this.ensurePitch(), 50); return; }
+    if (BACKEND !== 'neon' && (!url || !key)) { this.setState({ syncStatus: (url || key) ? 'error' : 'local' }); setTimeout(() => this.ensureDocTypes(), 50); return; }
     let tries = 0;
     const start = () => {
       if (BACKEND !== 'neon' && (!window.supabase || !window.supabase.createClient)) {
@@ -1521,7 +1789,7 @@ class Component extends DCLogic {
   applyRemote() {
     const first = !this._synced;
     this._synced = true;
-    if (first) setTimeout(() => { this.ensurePitch(); this.cleanPriorities(); }, 50);
+    if (first) setTimeout(() => { this.ensureDocTypes(); this.cleanPriorities(); }, 50);
     if (first && !this._rd) {
       SHARED.forEach(k => this._dirty.add(k));
       this.setState({ syncStatus: 'live' });
@@ -1585,8 +1853,11 @@ class Component extends DCLogic {
     });
     this._dirty.clear();
     if (!rows.length) return;
-    this._sb.from(TABLE).upsert(rows).then(({ error }) => {
-      if (error) { console.warn('[supabase]', error.message); this.setState({ syncStatus: 'error' }); }
+    this._sb.from(TABLE).upsert(rows).then(({ data, error }) => {
+      if (error) { console.warn('[board]', error.message); this.setState({ syncStatus: 'error' }); return; }
+      if (this.state.syncStatus !== 'live') this.setState({ syncStatus: 'live' });
+      const rej = data && Array.isArray(data.rejected) ? data.rejected : [];
+      if (rej.length) this.onRejected(rej);
     });
   }
   componentWillUnmount() {
@@ -1631,7 +1902,7 @@ class Component extends DCLogic {
       if (this._seen.has(n.id)) return;
       this._seen.add(n.id);
       if (!sameName(n.to, me) || n.read) return;
-      const verb = n.kind === 'assign' ? 'assigned you' : 'tagged you on';
+      const verb = n.kind === 'assign' ? 'assigned you' : n.kind === 'stage' ? 'moved' : 'tagged you on';
       this.showToast({ ...n, verb });
       // With push on, the server push already shows the system alert — don't double it.
       // Android Chrome forbids `new Notification()`, so go through the service worker.
@@ -1659,16 +1930,36 @@ class Component extends DCLogic {
     this.showToast({ from: '✓ Saved', verb: '', prospectBrand: brand || '', text: text || 'Live for everyone on the board.' });
   };
   setEdit = (field, value) => this.setState(s => ({ edits: { ...s.edits, [field]: value }, justSaved: false }));
-  discardEdits = () => this.setState({ edits: {}, assignNewText: '' });
-  saveEdits = () => {
-    const id = this.state.selectedId, e = this.state.edits;
+  discardEdits = () => this.setState({ edits: {}, assignNewText: '', valueError: '', compEdit: null, compError: '' });
+  // Validate and save the drawer's pending edits. Returns false (and shows why) when they can't be saved.
+  applyEdits = (id, quiet) => {
+    const e = this.state.edits;
     const p = this.state.prospects.find(x => x.id === id);
-    if (!p || !Object.keys(e).length) return;
+    if (!p || !Object.keys(e).length) return true;
     const { assignee, ...rest } = e;
-    this.setState(s => ({ prospects: s.prospects.map(x => x.id === id ? { ...x, ...rest, lastUpdateLabel: 'Just now' } : x), edits: {}, justSaved: true }));
+    if (rest.value !== undefined) {
+      const raw = String(rest.value ?? '').trim();
+      const dv = PL.parseINR(raw);
+      if (raw && dv == null) { this.setState({ valueError: 'Enter an amount like 12L, 1.5Cr or 500000 — or leave it empty.', drawerTab: 'details' }); return false; }
+      rest.dealValue = dv;
+      rest.value = dv != null ? PL.formatINR(dv) : '';
+      if (dv != null) rest.reviewReasons = toArr(p.reviewReasons).filter(r => r !== 'value_unparsed' && r !== 'value_missing');
+    }
+    if (rest.brand !== undefined) rest.brand = String(rest.brand).trim();
+    if (rest.competitors !== undefined) {
+      rest.competitors = toArr(rest.competitors).map(c => ({ name: String(c.name || '').trim(), notes: String(c.notes || '').trim() })).filter(c => c.name);
+      if (rest.competitors.length && rest.competitorsUnknown === undefined) rest.competitorsUnknown = false;
+    }
+    ['intentCallDate', 'engagementNote', 'decisionMaker', 'confirmationNote', 'differentiator'].forEach(k => { if (rest[k] !== undefined) rest[k] = String(rest[k] ?? '').trim(); });
+    const next = { ...p, ...rest };
+    const errs = PL.validateProspect(next);
+    if (errs.length) { this.showToast({ from: '⚠ Can\'t save', verb: '', prospectBrand: p.brand, text: errs[0] }); return false; }
+    this.setState(s => ({ prospects: s.prospects.map(x => x.id === id ? { ...x, ...rest, lastUpdateLabel: 'Just now' } : x), edits: {}, justSaved: true, valueError: '', compEdit: null }));
     if (assignee !== undefined && assignee !== p.assignee) this.changeAssignee({ ...p, ...rest }, assignee);
-    this.saved(rest.brand || p.brand);
+    if (!quiet) this.saved(next.brand);
+    return true;
   };
+  saveEdits = () => { this.applyEdits(this.state.selectedId); };
   closeDrawerSafe = () => {
     if (Object.keys(this.state.edits).length && !window.confirm('You have unsaved changes. Close without saving?')) return;
     this._keepId = this.state.selectedId;
@@ -1720,9 +2011,11 @@ class Component extends DCLogic {
     this.setState(s => ({ [key]: [...s[key], n], mgNew: '' }));
     this.saved(n, MG[key].one[0].toUpperCase() + MG[key].one.slice(1) + ' added.');
   };
+  mgProtected = (key, item) => key === 'docTypes' && PL.REQUIRED_DOC_TYPES.some(t => t.toLowerCase() === String(item).toLowerCase());
   mgRename = (key, old) => {
     const n = (this.state.mgDrafts[key + '|' + old] || '').trim();
     if (!this.state.isMaster || !n || n === old) return;
+    if (this.mgProtected(key, old)) { window.alert('"' + old + '" is used by the stage gates, so it can\'t be renamed.'); return; }
     if (this.state[key].some(x => x !== old && x.toLowerCase() === n.toLowerCase())) { window.alert('"' + n + '" already exists.'); return; }
     this.setState(s => { const d = { ...s.mgDrafts }; delete d[key + '|' + old]; return {
       [key]: s[key].map(x => x === old ? n : x), mgDrafts: d,
@@ -1732,6 +2025,7 @@ class Component extends DCLogic {
   };
   mgRemove = (key, item) => {
     if (!this.state.isMaster) return;
+    if (this.mgProtected(key, item)) { window.alert('"' + item + '" is used by the stage gates, so it can\'t be deleted.'); return; }
     const list = this.state[key], n = this.mgCount(key, item);
     if (key === 'stages' && list.length <= 1) { window.alert('You need at least one stage.'); return; }
     const fb = key === 'stages' ? list.find(x => x !== item) : key === 'docTypes' ? (list.find(x => x !== item && /^other$/i.test(x)) || list.find(x => x !== item) || 'Other') : '';
@@ -1748,9 +2042,11 @@ class Component extends DCLogic {
   };
   saveDocEdit = () => {
     const id = this.state.selectedId, e = this.state.docEdit; if (!id || !e) return;
-    const name = e.name.trim(); if (!name) { window.alert('Add a document name.'); return; }
-    let url = e.url.trim(); if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
-    this.setState(s => ({ docEdit: null, prospects: s.prospects.map(p => p.id === id ? { ...p, docs: p.docs.map((d, j) => j === e.i ? { ...d, type: e.type, name, url } : d) } : p) }));
+    const link = this.docLink(e.url);
+    if (link.error) { this.setState({ docError: link.error }); return; }
+    const url = link.url;
+    const name = (e.name.trim() || url.replace(/^https?:\/\/(www\.)?/, '').split(/[/?#]/)[0]).slice(0, 200);
+    this.setState(s => ({ docEdit: null, docError: '', prospects: s.prospects.map(p => p.id === id ? { ...p, docs: p.docs.map((d, j) => j === e.i ? { ...d, type: e.type, name, url } : d) } : p) }));
     this.saved(name, 'Document updated.');
   };
   saveUpdEdit = () => {
@@ -2061,15 +2357,38 @@ class Component extends DCLogic {
     this.showToast({ from: 'Mail app opened', verb: 'for', prospectBrand: rcpts.map(r => r.name).join(', '), text: 'Press Send in your mail app. For automatic mail, add EmailJS keys.' });
     try { window.location.href = 'mailto:' + rcpts.map(r => r.email).join(',') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(full); } catch (e) {}
   };
+  dropMaster = () => { try { localStorage.removeItem(MASTER_KEY); localStorage.removeItem(MASTER_PIN_KEY); } catch (e) {} this.setState({ isMaster: false }); };
   toggleMaster = () => {
-    if (this.state.isMaster) { try { localStorage.removeItem(MASTER_KEY); } catch (e) {} this.setState({ isMaster: false }); }
-    else this.setState({ pinOpen: true, pinInput: '', pinError: false });
+    if (this.state.isMaster) this.dropMaster();
+    else this.setState({ pinOpen: true, pinInput: '', pinError: '' });
   };
   closePin = () => this.setState({ pinOpen: false });
-  setPinInput = (e) => this.setState({ pinInput: e.target.value, pinError: false });
-  unlockMaster = () => {
-    if (this.state.pinInput === MASTER_PIN) { try { localStorage.setItem(MASTER_KEY, '1'); } catch (e) {} this.setState({ isMaster: true, pinOpen: false, pinInput: '' }); }
-    else this.setState({ pinError: true });
+  setPinInput = (e) => this.setState({ pinInput: e.target.value, pinError: '' });
+  checkPin = async (pin) => {
+    const r = await fetch(API_BASE + '/master', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }) });
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    return { ok: r.ok, status: r.status, error: j.error || '' };
+  };
+  unlockMaster = async () => {
+    const pin = this.state.pinInput;
+    if (!pin || this.state.pinChecking) return;
+    this.setState({ pinChecking: true, pinError: '' });
+    try {
+      const r = await this.checkPin(pin);
+      if (r.ok) {
+        try { localStorage.setItem(MASTER_KEY, '1'); localStorage.setItem(MASTER_PIN_KEY, pin); } catch (e) {}
+        this.setState({ isMaster: true, pinOpen: false, pinInput: '', pinChecking: false });
+        return;
+      }
+      const msg = r.status === 401 ? 'Wrong PIN.' : r.status === 404 ? 'The PIN check isn\'t deployed yet (/api/master).' : /master_not_configured/.test(r.error) ? 'MASTER_PIN isn\'t set on the server yet.' : (r.error || 'Couldn\'t check the PIN.');
+      this.setState({ pinError: msg, pinChecking: false });
+    } catch (e) { this.setState({ pinError: 'Can\'t reach the server to check the PIN.', pinChecking: false }); }
+  };
+  // A PIN remembered on this device is re-checked on load, so a changed PIN takes master access away.
+  verifyStoredMaster = async () => {
+    let pin = ''; try { pin = localStorage.getItem(MASTER_PIN_KEY) || ''; } catch (e) {}
+    if (!pin) { this.dropMaster(); return; }
+    try { const r = await this.checkPin(pin); if (!r.ok && r.status !== 429 && r.status !== 0) this.dropMaster(); } catch (e) {}
   };
   pinKey = (e) => { if (e.key === 'Enter') this.unlockMaster(); };
   openTeam = () => this.setState({ teamOpen: true, newPerson: { name: '', email: '' } });
@@ -2110,30 +2429,31 @@ class Component extends DCLogic {
   removeDeliverable = (id, i) => this.setState(s => ({ prospects: s.prospects.map(p => p.id === id ? { ...p, deliverables: p.deliverables.filter((d, j) => j !== i) } : p) }));
   setDocType = (e) => { const v = e.target.value; this.setState(s => ({ docDraft: { ...s.docDraft, type: v } })); };
   setDocName = (e) => { const v = e.target.value; this.setState(s => ({ docDraft: { ...s.docDraft, name: v } })); };
-  setDocUrl = (e) => { const v = e.target.value; this.setState(s => ({ docDraft: { ...s.docDraft, url: v } })); };
-  onDocFile = (e) => { const f = e.target.files && e.target.files[0]; this._docFile = f || null; this.setState({ docFileName: f ? f.name : '', docError: '' }); };
-  addDoc = async () => {
+  setDocUrl = (e) => { const v = e.target.value; this.setState(s => ({ docDraft: { ...s.docDraft, url: v }, docError: '' })); };
+  // Documents are links (Drive, Dropbox, Figma…) — nothing is stored by the board itself.
+  docLink = (raw) => {
+    let url = String(raw || '').trim();
+    if (!url) return { error: 'Paste the document link.' };
+    if (!/^https?:\/\//i.test(url)) url = 'https://' + url;
+    let u; try { u = new URL(url); } catch (e) { return { error: 'That doesn\'t look like a link. Paste the full address from Drive, Dropbox or Figma.' }; }
+    if (!/^https?:$/.test(u.protocol) || !/\.[a-z]{2,}$/i.test(u.hostname) || url.length > 2000) return { error: 'That doesn\'t look like a link. Paste the full address from Drive, Dropbox or Figma.' };
+    return { url: u.href };
+  };
+  attachDoc = (id, draft) => {
+    const link = this.docLink(draft.url);
+    if (link.error) return link;
+    const name = (String(draft.name || '').trim() || link.url.replace(/^https?:\/\/(www\.)?/, '').split(/[/?#]/)[0]).slice(0, 200);
+    const doc = { type: draft.type || 'Other', name, url: link.url, note: (this.state.viewerName || 'You') + ' · ' + new Date().toLocaleDateString() };
+    this.setState(s => ({ prospects: s.prospects.map(p => p.id === id ? { ...p, docs: [...p.docs, doc], lastUpdateLabel: 'Just now' } : p) }));
+    this.saved(name, doc.type + ' link added.');
+    return { ok: true };
+  };
+  addDoc = () => {
     const id = this.state.selectedId;
-    if (!id || this.state.uploading) return;
-    const d = this.state.docDraft;
-    let url = d.url.trim(), name = d.name.trim();
-    const f = this._docFile;
-    if (f) {
-      if (!this._sb) { this.setState({ docError: 'Board is offline — paste a link instead, or reload.' }); return; }
-      this.setState({ uploading: true, docError: '' });
-      const path = id + '/' + Date.now() + '-' + f.name.replace(/[^\w.\-]+/g, '_');
-      const { error } = await this._sb.storage.from(DOC_BUCKET).upload(path, f);
-      if (error) { this.setState({ uploading: false, docError: 'Upload failed: ' + error.message }); return; }
-      url = this._sb.storage.from(DOC_BUCKET).getPublicUrl(path).data.publicUrl;
-      if (!name) name = f.name;
-    }
-    if (!name && url) name = url.replace(/^https?:\/\//, '').split('/')[0];
-    if (!name) { this.setState({ docError: 'Add a name, a link or a file.' }); return; }
-    if (url && !/^https?:\/\//i.test(url)) url = 'https://' + url;
-    this.saved(name, 'Document added.');
-    const doc = { type: d.type, name, url, note: (this.state.viewerName || 'You') + ' · ' + new Date().toLocaleDateString() };
-    this._docFile = null;
-    this.setState(s => ({ uploading: false, docError: '', docFileName: '', docDraft: { ...s.docDraft, name: '', url: '' }, prospects: s.prospects.map(p => p.id === id ? { ...p, docs: [...p.docs, doc], lastUpdateLabel: 'Just now' } : p) }));
+    if (!id) return;
+    const r = this.attachDoc(id, this.state.docDraft);
+    if (r.error) { this.setState({ docError: r.error }); return; }
+    this.setState(s => ({ docError: '', docDraft: { ...s.docDraft, name: '', url: '' } }));
   };
   removeDoc = (id, i) => this.setState(s => ({ prospects: s.prospects.map(p => p.id === id ? { ...p, docs: p.docs.filter((d, j) => j !== i) } : p) }));
   notifyAssigned = (names, p, extra) => {
@@ -2166,37 +2486,17 @@ class Component extends DCLogic {
   setFilterAssignee = (e) => this.setState({ filterAssignee: e.target.value });
   setFilterPriority = (e) => this.setState({ filterPriority: e.target.value });
   setFilterTag = (e) => this.setState({ filterTag: e.target.value });
+  setFilterQual = (e) => { const v = e.target.value; this.setState(s => ({ filterQual: v, filterStage: v === 'unqualified' ? '' : s.filterStage })); };
+  setFilterStage = (e) => this.setState({ filterStage: e.target.value });
+  setFilterCompetitor = (e) => this.setState({ filterCompetitor: e.target.value });
+  toggleNoDiff = () => this.setState(s => ({ filterNoDiff: !s.filterNoDiff }));
+  toggleReview = () => this.setState(s => ({ filterReview: !s.filterReview }));
+  sortBy = (key) => this.setState(s => ({ sortKey: key, sortDir: s.sortKey === key && s.sortDir === 'desc' ? 'asc' : 'desc', view: 'table' }));
   setViewBoard = () => this.setState({ view: 'board' });
   setViewTable = () => this.setState({ view: 'table' });
 
-  openAdd = () => this.setState({ modalOpen: true, draft: emptyDraft() });
+  openAdd = () => this.setState({ modalOpen: true, draft: emptyDraft(), draftError: '' });
   closeAdd = () => this.setState({ modalOpen: false });
-
-  setNewStageName = (e) => this.setState({ newStageName: e.target.value });
-  addStage = () => {
-    if (!this.state.isMaster) return;
-    const name = this.state.newStageName.trim();
-    if (!name || this.state.stages.includes(name)) return;
-    this.setState(s => ({ stages: [...s.stages, name], newStageName: '' }));
-  };
-  dropStage = (from, to) => {
-    if (!this.state.isMaster || !from || from === to) return;
-    this.setState(s => { const st = s.stages.filter(x => x !== from); const j = st.indexOf(to); const fi = s.stages.indexOf(from), ti = s.stages.indexOf(to); st.splice(fi < ti ? j + 1 : j, 0, from); return { stages: st }; });
-    this.saved(from, 'Stage moved.');
-  };
-  setStageRenameText = (e) => this.setState({ stageRenameText: e.target.value });
-  commitStageRename = () => {
-    const old = this.state.renamingStage; if (!old) return;
-    const n = String(this.state.stageRenameText ?? '').trim();
-    if (!n || n === old || !this.state.isMaster) { this.setState({ renamingStage: null }); return; }
-    if (this.state.stages.some(x => x !== old && x.toLowerCase() === n.toLowerCase())) { window.alert('A stage called "' + n + '" already exists.'); return; }
-    this.setState(s => ({ renamingStage: null, stages: s.stages.map(x => x === old ? n : x), prospects: s.prospects.map(p => p.stage === old ? { ...p, stage: n } : p) }));
-    this.saved(n, 'Stage renamed from ' + old + '.');
-  };
-  removeStage = (name) => {
-    if (!this.state.isMaster) return;
-    this.setState(s => ({ stages: s.stages.filter(st => st !== name) }));
-  };
 
   registerPriority = (value) => {
     const v = value.trim();
@@ -2204,10 +2504,10 @@ class Component extends DCLogic {
     this.setState(s => s.priorities.includes(v) ? null : { priorities: [...s.priorities, v] });
   };
 
-  setDraftBrand = (e) => this.setState(s => ({ draft: { ...s.draft, brand: e.target.value } }));
+  setDraftBrand = (e) => { const v = e.target.value; this.setState(s => ({ draft: { ...s.draft, brand: v }, draftError: '' })); };
   setDraftAssignee = (e) => this.setState(s => ({ draft: { ...s.draft, assignee: e.target.value } }));
   setDraftPriority = (e) => { this.setState(s => ({ draft: { ...s.draft, priority: e.target.value } })); };
-  setDraftValue = (e) => this.setState(s => ({ draft: { ...s.draft, value: e.target.value } }));
+  setDraftValue = (e) => { const v = e.target.value; this.setState(s => ({ draft: { ...s.draft, value: v }, draftError: '' })); };
   setDraftContactPerson = (e) => this.setState(s => ({ draft: { ...s.draft, contactPerson: e.target.value } }));
   setDraftContactEmail = (e) => this.setState(s => ({ draft: { ...s.draft, contactEmail: e.target.value } }));
   setDraftSource = (e) => this.setState(s => ({ draft: { ...s.draft, source: e.target.value } }));
@@ -2220,33 +2520,155 @@ class Component extends DCLogic {
 
   addProspect = () => {
     const d = this.state.draft;
-    if (!d.brand.trim()) return;
+    const brand = String(d.brand || '').trim();
+    if (!brand) { this.setState({ draftError: 'Add a brand name.' }); return; }
+    const raw = String(d.value || '').trim();
+    const dv = PL.parseINR(raw);
+    if (raw && dv == null) { this.setState({ draftError: 'Deal value: enter an amount like 12L, 1.5Cr or 500000 — or leave it empty.' }); return; }
+    const me = this.state.viewerName || 'You', now = Date.now();
     const p = {
-      id: uid(), brand: d.brand, stage: 'New', assignee: d.assignee, priority: d.priority,
-      value: d.value, contactPerson: d.contactPerson, contactEmail: d.contactEmail, source: d.source, tags: d.tags, category: d.category, brief: d.brief, scope: d.scope, nextMilestone: d.nextAction || '', milestoneDate: d.nextActionDue || '', deliverables: [], createdBy: this.state.viewerName || 'You',
+      id: uid(), brand, assignee: d.assignee, priority: d.priority,
+      qualification: 'unqualified', stage: null, status: 'active', qualifiedAt: null,
+      dealValue: dv, value: dv != null ? PL.formatINR(dv) : '', valueNote: '',
+      intentCallDate: '', engagementNote: '', decisionMaker: '', scriptApproved: false, budgetApproved: false, confirmationNote: '',
+      competitors: [], competitorsUnknown: false, differentiator: '', overrideReason: '', needsReview: false, reviewReasons: [],
+      stageHistory: [{ kind: 'created', stage: 'unqualified', from: '', by: me, at: now, note: 'Created as Unqualified' }],
+      contactPerson: d.contactPerson, contactEmail: d.contactEmail, source: d.source, tags: d.tags, category: d.category, brief: d.brief, scope: d.scope, nextMilestone: d.nextAction || '', milestoneDate: d.nextActionDue || '', deliverables: [], createdBy: this.state.viewerName || 'You',
       added: 'Today', lastUpdateLabel: 'Just now', stalled: false, docs: [],
       updates: d.nextAction ? [{ author: this.state.viewerName || 'You', date: 'Just now', text: 'Next action: ' + d.nextAction + (d.nextActionDue ? ' by ' + d.nextActionDue : ''), system: true }] : []
     };
-    this.setState(s => ({ prospects: [...s.prospects, p], nextId: s.nextId + 1, modalOpen: false, assignNewText: '' }));
-    this.saved(p.brand, 'New prospect added to the board.');
-    this.notifyAssigned(this.namesOf(d.assignee), p, d.nextAction ? 'Next action: ' + d.nextAction : 'New prospect added to ' + p.stage + '.');
+    const errs = PL.validateProspect(p);
+    if (errs.length) { this.setState({ draftError: errs[0] }); return; }
+    this.setState(s => ({ prospects: [...s.prospects, p], nextId: s.nextId + 1, modalOpen: false, assignNewText: '', draftError: '' }));
+    this.saved(p.brand, 'New prospect added as Unqualified.');
+    this.notifyAssigned(this.namesOf(d.assignee), p, d.nextAction ? 'Next action: ' + d.nextAction : 'New prospect added (Unqualified).');
   };
 
-  openDrawer = (id) => { this._docFile = null; this.setState({ drawerTab: 'details', edits: {}, justSaved: false, delivDrafts: {}, docEdit: null, updEdit: null, selectedId: id, newUpdateText: '', newDeliverable: '', docDraft: { type: 'Brief', name: '', url: '' }, docFileName: '', docError: '' }); };
+  openDrawer = (id) => { this.setState({ drawerTab: 'pipeline', valueError: '', compDraft: { name: '', notes: '' }, compEdit: null, compError: '', edits: {}, justSaved: false, delivDrafts: {}, docEdit: null, updEdit: null, selectedId: id, newUpdateText: '', newDeliverable: '', docDraft: { type: 'Brief', name: '', url: '' }, docError: '' }); };
   closeDrawer = () => this.setState({ selectedId: null });
 
   updateField = (id, field, value) => {
     this.setState(s => ({ prospects: s.prospects.map(p => p.id === id ? { ...p, [field]: value } : p) }));
   };
 
-  setStage = (id, stage) => {
-    { const sp = this.state.prospects.find(x => x.id === id); if (sp && sp.stage !== stage) this.saved(sp.brand, 'Moved to ' + stage + '.'); }
+  // ---------- Probability pipeline: every stage / qualification / status change goes through here ----------
+  mergedProspect = (id) => {
+    const p = this.state.prospects.find(x => x.id === id);
+    if (!p) return null;
+    return id === this.state.selectedId ? { ...p, ...this.state.edits } : p;
+  };
+  // target: 'unqualified' | 'p10'…'p100' | 'status:active' | 'status:postponed' | 'status:lost'
+  requestMove = (id, target) => {
+    const raw = this.state.prospects.find(x => x.id === id);
+    if (!raw) return;
+    const p = this.mergedProspect(id);
+    const blank = { note: '', reason: '', fields: {}, comp: { name: '', notes: '' }, doc: { name: '', url: '' }, error: '' };
+    if (!this.canEdit(raw)) {
+      if (target.indexOf('status:') !== 0) this.setState({ gate: { ...blank, id, target, mode: 'forward' } });
+      else this.showToast({ from: 'View only', verb: '', prospectBrand: raw.brand, text: (raw.assignee || raw.createdBy || 'The owner') + ' can change this deal.' });
+      return;
+    }
+    if (target.indexOf('status:') === 0) {
+      const st = target.slice(7);
+      if (PL.statusOf(p) === st || PL.STATUSES.indexOf(st) < 0) return;
+      this.setState({ gate: { ...blank, id, target, mode: 'status', status: st } });
+      return;
+    }
+    const parked = PL.statusOf(p) !== 'active';
+    const r = PL.canMoveTo(p, target);
+    if (r.same) { if (parked) this.commitStatus(id, 'active', ''); return; }
+    if (r.ok && !r.needsNote) { this.commitMove(id, target, {}); return; }
+    this.setState({ gate: { ...blank, id, target, mode: r.backward ? 'back' : 'forward' } });
+  };
+  commitMove = (id, target, opts) => {
+    opts = opts || {};
+    const pm = this.mergedProspect(id);
+    if (!pm) return false;
+    const fields = opts.fields || {};
+    const probe = { ...pm, ...fields };
+    const r = PL.canMoveTo(probe, target);
+    const reason = String(opts.reason || '').trim(), note = String(opts.note || '').trim();
+    if (r.backward && !note) { this.setState(s => ({ gate: s.gate ? { ...s.gate, error: 'Add a one-line note for the team.' } : s.gate })); return false; }
+    if (!r.ok && !(reason && this.state.isMaster)) { this.setState(s => ({ gate: s.gate ? { ...s.gate, error: 'Still missing: ' + r.missing.map(m => m.label).join(', ') + '.' } : s.gate })); return false; }
+    const errs = PL.validateProspect({ ...probe, qualification: target === 'unqualified' ? 'unqualified' : 'qualified', stage: target === 'unqualified' ? null : target });
+    if (errs.length) { this.setState(s => ({ gate: s.gate ? { ...s.gate, error: errs[0] } : s.gate })); return false; }
+    if (id === this.state.selectedId && Object.keys(this.state.edits).length && !this.applyEdits(id, true)) { this.setState(s => ({ gate: s.gate ? { ...s.gate, error: 'Fix the unsaved changes in this prospect first (see the Details tab).' } : s.gate })); return false; }
+    const me = this.state.viewerName || 'You', now = Date.now();
+    const from = PL.positionOf(pm);
+    const label = PL.positionLabel(from) + ' → ' + PL.positionLabel(target);
+    const entry = { kind: (from === 'unqualified' || target === 'unqualified') ? 'qualification' : 'stage', stage: target, from, by: me, at: now, note };
+    if (!r.ok && reason) { entry.override = true; entry.overrideReason = reason; }
+    const sysText = me + ' moved this ' + label + (note ? ' · ' + note : '') + (entry.override ? ' · Master override: ' + reason : '') + '.';
     this.setState(s => ({
-      prospects: s.prospects.map(p => {
-        if (p.id !== id || p.stage === stage) return p;
-        return { ...p, stage, lastUpdateLabel: 'Just now', updates: [...p.updates, { author: 'System', date: 'Just now', text: 'Moved from ' + p.stage + ' to ' + stage + '.', system: true }] };
+      gate: null,
+      prospects: s.prospects.map(x => {
+        if (x.id !== id) return x;
+        const y = { ...x, ...fields };
+        const qualified = target !== 'unqualified';
+        return { ...y,
+          qualification: qualified ? 'qualified' : 'unqualified', stage: qualified ? target : null,
+          qualifiedAt: qualified ? (y.qualification === 'qualified' && y.qualifiedAt ? y.qualifiedAt : now) : null,
+          status: 'active', overrideReason: entry.override ? reason : (y.overrideReason || ''),
+          lastUpdateLabel: 'Just now',
+          stageHistory: [...toArr(y.stageHistory), entry],
+          updates: [...toArr(y.updates), { author: 'System', date: 'Just now', text: sysText, system: true }] };
       })
     }));
+    this.logActivity(pm.brand + ' — ' + label + (note ? ' · ' + note : '') + (entry.override ? ' · override: ' + reason : ''));
+    this.showToast({ from: entry.override ? '✓ Moved (override)' : '✓ Moved', verb: '', prospectBrand: pm.brand, text: label });
+    this.notifyStage(this.namesOf(pm.assignee), pm, label + (note ? ' — ' + note : '') + (entry.override ? ' (Master override: ' + reason + ')' : ''));
+    return true;
+  };
+  commitStatus = (id, status, note) => {
+    const pm = this.mergedProspect(id);
+    if (!pm) return;
+    const me = this.state.viewerName || 'You', now = Date.now();
+    const from = PL.statusOf(pm);
+    const pos = PL.positionOf(pm);
+    const label = PL.STATUS_LABELS[from] + ' → ' + PL.STATUS_LABELS[status];
+    note = String(note || '').trim();
+    const entry = { kind: 'status', stage: pos, from: from, status, by: me, at: now, note };
+    this.setState(s => ({
+      gate: null,
+      prospects: s.prospects.map(x => x.id !== id ? x : { ...x, status, lastUpdateLabel: 'Just now',
+        stageHistory: [...toArr(x.stageHistory), entry],
+        updates: [...toArr(x.updates), { author: 'System', date: 'Just now', text: me + ' set status ' + label + ' (keeps ' + PL.positionLabel(pos) + ')' + (note ? ' · ' + note : '') + '.', system: true }] })
+    }));
+    this.logActivity(pm.brand + ' — ' + label + (note ? ' · ' + note : ''));
+    this.showToast({ from: '✓ ' + PL.STATUS_LABELS[status], verb: '', prospectBrand: pm.brand, text: 'Probability stays at ' + PL.positionLabel(pos) + '.' });
+    this.notifyStage(this.namesOf(pm.assignee), pm, label + (note ? ' — ' + note : ''));
+  };
+  markReviewed = (id) => {
+    const p = this.state.prospects.find(x => x.id === id);
+    if (!p || !this.canEdit(p)) return;
+    this.setState(s => ({ prospects: s.prospects.map(x => x.id === id ? { ...x, needsReview: false, reviewReasons: [], lastUpdateLabel: 'Just now' } : x) }));
+    this.saved(p.brand, 'Reviewed after the move to probability stages.');
+  };
+  notifyStage = (names, p, text) => {
+    const me = this.state.viewerName || 'You';
+    const to = names.filter(n => !sameName(n, me));
+    if (!to.length) return;
+    const now = Date.now();
+    const ns = to.map((name, i) => ({ id: now + '-s' + i + '-' + Math.random().toString(36).slice(2, 7), kind: 'stage', to: name, from: me, prospectId: p.id, prospectBrand: p.brand, text, ts: now, read: false }));
+    ns.forEach(n => this._seen && this._seen.add(n.id));
+    this.setState(s => ({ notifications: [...ns, ...s.notifications] }));
+    this.pushNotify(to, me + ' moved ' + p.brand, text, p.id);
+    if (this.state.gmailEmail) this.sendMail(to, me + ' moved ' + p.brand, me + ' moved "' + p.brand + '" on Work in Prospects: ' + text);
+  };
+  // Gate form helpers
+  setGate = (patch) => this.setState(s => ({ gate: s.gate ? { ...s.gate, ...patch, error: '' } : s.gate }));
+  setGateField = (k, v) => this.setState(s => ({ gate: s.gate ? { ...s.gate, fields: { ...s.gate.fields, [k]: v }, error: '' } : s.gate }));
+  gateAddDoc = (type) => {
+    const g = this.state.gate; if (!g) return;
+    const r = this.attachDoc(g.id, { type, name: g.doc.name, url: g.doc.url });
+    if (r.error) { this.setState(s => ({ gate: s.gate ? { ...s.gate, error: r.error } : s.gate })); return; }
+    this.setGate({ doc: { name: '', url: '' } });
+  };
+  gateConfirm = () => {
+    const g = this.state.gate; if (!g) return;
+    if (g.mode === 'status') { this.commitStatus(g.id, g.status, g.note); return; }
+    if (g.mode === 'back') { this.commitMove(g.id, g.target, { note: g.note }); return; }
+    this.commitMove(g.id, g.target, { fields: g.fields, reason: g.reason });
   };
 
   postUpdate = () => {
@@ -2295,111 +2717,139 @@ class Component extends DCLogic {
     const accent = this.props.accent ?? '#2547f4';
     const s = this.state;
 
+    const lc = (v) => String(v ?? '').trim().toLowerCase();
     const matches = (p) => {
       const q = s.search.trim().toLowerCase();
-      if (q && !(p.brand.toLowerCase().includes(q) || p.contactPerson.toLowerCase().includes(q))) return false;
+      if (q && !(p.brand.toLowerCase().includes(q) || p.contactPerson.toLowerCase().includes(q) || toArr(p.competitors).some(c => lc(c.name).includes(q)))) return false;
       if (s.filterAssignee && !this.namesOf(p.assignee).some(n => sameName(n, s.filterAssignee))) return false;
       if (s.filterPriority && p.priority !== s.filterPriority) return false;
       if (s.filterCategory && p.category !== s.filterCategory) return false;
       if (s.filterTag && !p.tags.toLowerCase().includes(s.filterTag.toLowerCase())) return false;
+      if (s.filterQual && p.qualification !== s.filterQual) return false;
+      if (s.filterStage && PL.positionOf(p) !== s.filterStage) return false;
+      if (s.filterCompetitor && !toArr(p.competitors).some(c => lc(c.name) === lc(s.filterCompetitor))) return false;
+      if (s.filterNoDiff && !(p.qualification === 'qualified' && !String(p.differentiator || '').trim())) return false;
+      if (s.filterReview && !p.needsReview) return false;
       return true;
     };
 
-    const isClosingStage = (st) => /won|lost/i.test(st);
+    // Probability colours: blue deepens up the ladder; Won green; Unqualified grey.
+    const POS_COLOR = { unqualified: '#5f6470', p10: '#3b5bdb', p50: '#2547f4', p75: '#1c38c4', p90: '#152a94', p100: '#1f7a50' };
+    const posStyle = (pos) => pos === 'unqualified' ? { background: '#eceef3', color: '#3d414b' } : { background: hexToRgba(POS_COLOR[pos] || accent, 0.12), color: POS_COLOR[pos] || accent };
+    const qualStyleOf = (q) => q === 'qualified' ? { background: '#e3f3ea', color: '#1b6b45' } : { background: '#eceef3', color: '#3d414b' };
+    const money = (v) => PL.formatINR(v) || '₹0';
 
     const enrich = (p) => {
-      const stageIdx = s.stages.indexOf(p.stage);
       const priIdx = s.priorities.indexOf(p.priority);
+      const pos = PL.positionOf(p), st = PL.statusOf(p);
+      const comps = PL.namedCompetitors(p);
+      const dv = PL.dealValue(p), wv = PL.weightedValue(p);
+      const rawValue = String(p.valueNote || p.value || '').trim();
+      const diff = String(p.differentiator || '').trim();
+      const editable = this.canEdit(p);
       return {
         ...p,
+        pos, statusKey: st, isParked: st !== 'active', statusLabel: PL.STATUS_LABELS[st],
         dotStyle: { background: colorForIndex(priIdx >= 0 ? priIdx : 0) },
-        badgeStyle: { background: hexToRgba(colorForIndex(stageIdx >= 0 ? stageIdx : 0), 0.12), color: colorForIndex(stageIdx >= 0 ? stageIdx : 0) },
-        valueDisplay: p.value ? ('\u20b9' + p.value) : '\u2014',
+        probLabel: pos === 'unqualified' ? 'Unqualified' : PL.positionLabel(pos),
+        probStyle: posStyle(pos),
+        qualLabel: p.qualification === 'qualified' ? 'Qualified' : 'Unqualified', qualStyle: qualStyleOf(p.qualification),
+        valueDisplay: dv ? PL.formatINR(dv) : (rawValue ? rawValue : '\u2014'),
+        weightedDisplay: pos === 'unqualified' || !dv ? '\u2014' : PL.formatINR(wv) || '₹0',
+        compNames: comps.length ? comps.map(c => c.name).join(', ') : (p.competitorsUnknown ? 'Not known yet' : '\u2014'),
+        hasVs: comps.length > 0 || p.competitorsUnknown === true,
+        vsLabel: comps.length ? 'vs ' + comps.length : 'vs ?',
+        noDiff: p.qualification === 'qualified' && !diff,
+        diffShort: diff ? (diff.length > 60 ? diff.slice(0, 60) + '…' : diff) : (p.qualification === 'qualified' ? 'Missing' : '\u2014'),
+        diffClass: !diff && p.qualification === 'qualified' ? 'diff-missing' : '',
+        needsReview: !!p.needsReview,
         docsLabel: p.docs.length + (p.docs.length === 1 ? ' doc' : ' docs'),
         updatesLabel: p.updates.length + (p.updates.length === 1 ? ' update' : ' updates'),
         staleClass: p.stalled ? 'stale' : '',
         cardClass: 'card' + (p.stalled ? ' stalled' : '') + (FLAGS[p.flag] ? ' flagged' : ''),
-        cardStyle: FLAGS[p.flag] ? { background: FLAGS[p.flag].bg, borderColor: FLAGS[p.flag].line, boxShadow: 'inset 4px 0 0 ' + FLAGS[p.flag].c } : (isClosingStage(p.stage) && /lost/i.test(p.stage) ? { opacity: 0.6 } : null),
+        cardStyle: FLAGS[p.flag] ? { background: FLAGS[p.flag].bg, borderColor: FLAGS[p.flag].line, boxShadow: 'inset 4px 0 0 ' + FLAGS[p.flag].c } : (st === 'lost' ? { opacity: 0.65 } : null),
         hasFlag: !!FLAGS[p.flag], flagLabel: FLAGS[p.flag] ? FLAGS[p.flag].label : '',
         flagPillStyle: FLAGS[p.flag] ? { background: FLAGS[p.flag].c, color: '#fff' } : null,
-        rowStyle: p.stalled ? { boxShadow: 'inset 3px 0 0 #14161c' } : (/lost/i.test(p.stage) ? { opacity: 0.65 } : null),
+        rowStyle: p.stalled ? { boxShadow: 'inset 3px 0 0 #14161c' } : (st === 'lost' ? { opacity: 0.65 } : null),
         hasBrief: !!String(p.brief ?? '').trim(),
         hasMilestone: !!(String(p.nextMilestone ?? '').trim() || p.milestoneDate),
         nextMilestone: p.nextMilestone || '',
         msDateLabel: msInfo(p.milestoneDate).label, msClass: msInfo(p.milestoneDate).cls,
         hasCategory: !!p.category,
         catStyle: { background: hexToRgba(colorForIndex(Math.max(0, s.categories.indexOf(p.category))), 0.12), color: colorForIndex(Math.max(0, s.categories.indexOf(p.category))) },
+        draggable: editable,
+        onDragStart: (e) => { if (!editable) { e.preventDefault(); return; } this._dragCard = p.id; try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', p.id); } catch (er) {} },
+        onDragEnd: () => { this._dragCard = null; if (this.state.cardDropTarget) this.setState({ cardDropTarget: null }); },
         open: () => this.openDrawer(p.id)
       };
     };
 
     const filtered = s.prospects.filter(p => p.id === s.selectedId || p.id === this._keepId || matches(p)).map(enrich);
-    const activeFilters = [s.search.trim() && 'search', s.filterAssignee && 'assignee', s.filterPriority && 'priority', s.filterCategory && 'category', s.filterTag && 'tag'].filter(Boolean);
+    const activeFilters = [s.search.trim() && 'search', s.filterAssignee && 'assignee', s.filterPriority && 'priority', s.filterCategory && 'category', s.filterTag && 'tag',
+      s.filterQual && 'qualification', s.filterStage && 'probability', s.filterCompetitor && 'competitor', s.filterNoDiff && 'missing differentiator', s.filterReview && 'needs review'].filter(Boolean);
 
-    const orphans = filtered.filter(p => !s.stages.includes(p.stage));
-    const columns = s.stages.map((st, si) => {
-      const items = filtered.filter(p => p.stage === st);
-      const sc = stageColor(st, si);
-      return { name: st, items, count: items.length, isEmpty: items.length === 0, canRemove: s.prospects.filter(p => p.stage === st).length === 0 && s.stages.length > 1 && s.isMaster, remove: () => this.removeStage(st),
-        draggable: s.isMaster && s.renamingStage !== st,
-        onDragStart: (e) => { if (!s.isMaster) return; this._dragStage = st; try { e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/x-stage', st); } catch (er) {} },
-        onDragEnd: () => { this._dragStage = null; this.setState({ stageDropTarget: null }); },
-        onTouchStart: (e) => {
-          if (!s.isMaster || s.renamingStage === st) return;
-          const t = e.touches[0];
-          clearTimeout(this._press && this._press.timer);
-          this._press = { x: t.clientX, y: t.clientY, timer: setTimeout(() => {
-            this._press = null; this._touchStage = st; this._dragStage = st;
-            try { navigator.vibrate && navigator.vibrate(25); } catch (er) {}
-            this.setState({ touchMoving: st, stageDropTarget: st });
-            this.showToast({ from: 'Moving', verb: '', prospectBrand: st, text: 'Slide onto another column and let go.' });
-          }, 450) };
-        },
-        cancelPress: () => { if (this._press) { clearTimeout(this._press.timer); this._press = null; } },
-        onContextMenu: (e) => { if (s.isMaster) e.preventDefault(); },
-        onDragOver: (e) => { if (!this._dragStage) return; e.preventDefault(); if (s.stageDropTarget !== st) this.setState({ stageDropTarget: st }); },
-        onDrop: (e) => { if (!this._dragStage) return; e.preventDefault(); e.stopPropagation(); const from = this._dragStage; this._dragStage = null; this.setState({ stageDropTarget: null }); this.dropStage(from, st); },
-        colStyle: { background: '#f5f6f9', ...(s.touchMoving === st ? { opacity: 0.55, transform: 'scale(0.97)', transition: 'transform .15s' } : (s.stageDropTarget === st && this._dragStage && this._dragStage !== st ? { outline: '2px dashed ' + sc, outlineOffset: '2px' } : {})) },
-        dotStyle: { display: 'none' },
-        countStyle: { background: '#e9ebf0', color: '#4b4f5a' },
-        stageHex: accent,
-        isEditing: s.renamingStage === st, notEditing: s.renamingStage !== st,
-        startRename: () => s.isMaster && this.setState({ renamingStage: st, stageRenameText: st }),
-        renameHint: s.isMaster ? 'Drag (or long-press on mobile) to reorder · double-click to rename' : '',
-        titleStyle: s.isMaster ? { cursor: 'grab', WebkitUserSelect: 'none', userSelect: 'none', WebkitTouchCallout: 'none' } : null,
-        renameKey: (e) => { if (e.key === 'Enter') this.commitStageRename(); if (e.key === 'Escape') this.setState({ renamingStage: null }); },
-        commitRename: () => this.commitStageRename() };
+    // Board: Unqualified · 10% · 50% · 75% · 90% · Won, then Postponed and Lost (parked deals keep their probability).
+    const COLS = [
+      ...PL.POSITIONS.map(pos => {
+        const si = PL.stageInfo(pos);
+        return { key: pos, target: pos, parked: false, name: pos === 'unqualified' ? 'Unqualified' : (pos === 'p100' ? 'Won · 100%' : si.label), sub: pos === 'unqualified' ? 'Needs intent call + brief' : si.name, need: pos === 'unqualified' ? 'Tracked, not yet in the pipeline' : si.need };
+      }),
+      { key: 'postponed', target: 'status:postponed', parked: true, name: 'Postponed', sub: 'Keeps its probability', need: 'Parked deals resume from their last probability' },
+      { key: 'lost', target: 'status:lost', parked: true, name: 'Lost', sub: 'Counts against win rate', need: 'Lost deals' }
+    ];
+    const columns = COLS.map(c => {
+      const items = filtered.filter(p => c.parked ? p.statusKey === c.key : (p.statusKey === 'active' && p.pos === c.key));
+      const total = items.reduce((a, p) => a + PL.dealValue(p), 0);
+      const weighted = items.reduce((a, p) => a + PL.weightedValue(p), 0);
+      const n = items.length + (items.length === 1 ? ' prospect' : ' prospects');
+      const meta = c.key === 'unqualified' || c.parked || c.key === 'p100' ? n + ' · ' + money(total) : n + ' · ' + money(total) + ' · weighted ' + money(weighted);
+      const isDrop = s.cardDropTarget === c.key;
+      return { ...c, items, count: items.length, isEmpty: items.length === 0, meta,
+        emptyText: c.parked ? 'Nothing ' + c.name.toLowerCase() + '.' : 'No prospects here.',
+        onDragOver: (e) => { if (!this._dragCard) return; e.preventDefault(); if (this.state.cardDropTarget !== c.key) this.setState({ cardDropTarget: c.key }); },
+        onDragLeave: (e) => { if (this._dragCard && e.currentTarget && !e.currentTarget.contains(e.relatedTarget) && this.state.cardDropTarget === c.key) this.setState({ cardDropTarget: null }); },
+        onDrop: (e) => { if (!this._dragCard) return; e.preventDefault(); const id = this._dragCard; this._dragCard = null; this.setState({ cardDropTarget: null }); this.requestMove(id, c.target); },
+        colStyle: { background: c.parked ? '#f9fafb' : '#f5f6f9', ...(isDrop ? { outline: '2px dashed ' + accent, outlineOffset: '2px' } : {}) },
+        countStyle: { background: '#e9ebf0', color: '#3d414b' } };
     });
     const isWide = typeof window !== 'undefined' && window.innerWidth > 700;
-    const mActive = (columns.some(c => c.name === s.mStage) ? s.mStage : (orphans.length ? 'No stage' : (columns[0] && columns[0].name)));
-    const decorate = (c) => ({ ...c, mClass: 'col' + ((mActive === '__all' || isWide) ? ' col-all' : (c.name === mActive ? ' col-active' : ' col-off')),
+    const mActive = columns.some(c => c.name === s.mStage) ? s.mStage : (columns[0] && columns[0].name);
+    const decorate = (c) => ({ ...c, mClass: 'col' + (c.parked ? ' col-parked' : '') + ((mActive === '__all' || isWide) ? ' col-all' : (c.name === mActive ? ' col-active' : ' col-off')),
       mTabStyle: c.name === mActive ? { background: accent, borderColor: accent, color: '#fff' } : null,
       mDotStyle: { background: c.name === mActive ? '#fff' : '#c3c7d2' },
       mSelect: () => { this.setState({ mStage: c.name }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} } });
-    if (orphans.length && columns.length) {
-      const stub = Object.fromEntries(Object.entries(columns[0]).map(([k, v]) => [k, typeof v === 'function' ? () => {} : v]));
-      columns.unshift({ ...stub, name: 'No stage', items: orphans, count: orphans.length, isEmpty: false, canRemove: false, draggable: false,
-        isEditing: false, notEditing: true, renameHint: 'These prospects have a stage that no longer exists — open one and pick a stage.',
-        titleStyle: { color: '#a63244' }, colStyle: { background: '#fdf1f3', outline: '1px dashed #a63244' } });
-    }
     for (let i = 0; i < columns.length; i++) columns[i] = decorate(columns[i]);
     this._mStages = columns.map(c => c.name); this._mActive = mActive;
 
-    const total = s.prospects.length;
-    const isWon = (p) => /\bwon\b|\bwin\b|closed.?won/i.test(p.stage || '');
-    const isLost = (p) => /\blost\b|\bloss\b|\blose\b|declin|reject|dropped|closed.?lost/i.test(p.stage || '');
-    const isParked = (p) => /pos?t?pon|on.?hold|parked|paused|later|deferred/i.test(p.stage || '');
-    const won = s.prospects.filter(isWon).length;
-    const lost = s.prospects.filter(p => !isWon(p) && isLost(p)).length;
-    const parked = s.prospects.filter(p => !isWon(p) && !isLost(p) && isParked(p)).length;
-    const active = total - won - lost - parked;
-    const totalShown = total - lost;
-    const stalled = s.prospects.filter(p => p.stalled && !isWon(p) && !isLost(p) && !isParked(p)).length;
-    const winRate = (won + lost) > 0 ? Math.round((won / (won + lost)) * 100) + '%' : '\u2014';
-    const winRateNote = (won + lost) > 0 ? won + ' won of ' + (won + lost) + ' decided' : 'No decided deals yet';
+    // Stats: pipeline = open qualified deals (10–90%) that are active; win rate on qualified prospects only.
+    const all = s.prospects;
+    const total = all.length;
+    const qualifiedN = all.filter(p => p.qualification === 'qualified').length;
+    const open = all.filter(p => p.qualification === 'qualified' && PL.statusOf(p) === 'active' && ['p10', 'p50', 'p75', 'p90'].indexOf(p.stage) >= 0);
+    const pipelineValue = open.reduce((a, p) => a + PL.dealValue(p), 0);
+    const weightedPipeline = open.reduce((a, p) => a + PL.weightedValue(p), 0);
+    const noValue = open.filter(p => !PL.dealValue(p)).length;
+    const wonList = all.filter(p => p.qualification === 'qualified' && p.stage === 'p100' && PL.statusOf(p) === 'active');
+    const won = wonList.length;
+    const lost = all.filter(p => PL.statusOf(p) === 'lost').length;
+    const lostQualified = all.filter(p => PL.statusOf(p) === 'lost' && p.qualification === 'qualified').length;
+    const parked = all.filter(p => PL.statusOf(p) === 'postponed').length;
+    const stalled = all.filter(p => p.stalled && PL.statusOf(p) === 'active' && p.stage !== 'p100').length;
+    const winRate = (won + lostQualified) > 0 ? Math.round((won / (won + lostQualified)) * 100) + '%' : '\u2014';
+    const winRateNote = (won + lostQualified) > 0 ? won + ' won of ' + (won + lostQualified) + ' decided' : 'No decided qualified deals yet';
+    const winPct = (won + lostQualified) ? Math.round(won / (won + lostQualified) * 100) : 0;
 
     const assigneeOptions = this.peopleList();
     const tagOptions = [...new Set(s.prospects.flatMap(p => p.tags.split(',').map(t => t.trim()).filter(Boolean)))].sort();
+    const competitorOptions = (() => { const seen = {}; s.prospects.forEach(p => toArr(p.competitors).forEach(c => { const n = String(c && c.name || '').trim(); if (n && !seen[n.toLowerCase()]) seen[n.toLowerCase()] = n; })); return Object.values(seen).sort((a, b) => a.localeCompare(b)); })();
+    const reviewCount = s.prospects.filter(p => p.needsReview).length;
+    const noDiffCount = s.prospects.filter(p => p.qualification === 'qualified' && !String(p.differentiator || '').trim()).length;
+
+    // Table sorting (Probability, Weighted value)
+    const sortVal = { prob: (p) => PL.probability(p) + (p.qualification === 'qualified' ? 1 : 0), weighted: (p) => PL.weightedValue(p) };
+    const tableList = s.sortKey && sortVal[s.sortKey] ? [...filtered].sort((a, b) => (sortVal[s.sortKey](a) - sortVal[s.sortKey](b)) * (s.sortDir === 'asc' ? 1 : -1) || a.brand.localeCompare(b.brand)) : filtered;
+    const sortIcon = (k) => s.sortKey === k ? (s.sortDir === 'asc' ? '▲' : '▼') : '↕';
+    const sortAria = (k) => s.sortKey === k ? (s.sortDir === 'asc' ? 'ascending' : 'descending') : 'none';
 
     const rawSelected = s.selectedId ? s.prospects.find(p => p.id === s.selectedId) : null;
     let selected = null;
@@ -2407,8 +2857,10 @@ class Component extends DCLogic {
       const rid = rawSelected.id;
       const canEdit = this.canEdit(rawSelected);
       const on = (field) => (e) => this.setEdit(field, e.target.value);
+      const onCheck = (field) => (e) => this.setEdit(field, !!e.target.checked);
       const ed = s.edits || {};
       const val = (k) => ed[k] !== undefined ? ed[k] : rawSelected[k];
+      const merged = { ...rawSelected, ...ed };
       const curAssignee = val('assignee');
       const dirty = Object.keys(ed).some(k => ed[k] !== rawSelected[k]);
       const docs = rawSelected.docs.map((d, i) => ({ ...d, type: d.type || 'Other', href: d.url || undefined, note: d.note || '', canRemove: canEdit, remove: () => window.confirm('Delete "' + d.name + '"?') && this.removeDoc(rid, i),
@@ -2422,6 +2874,17 @@ class Component extends DCLogic {
       const doneCount = deliverables.filter(d => d.done).length;
       const briefDocs = docs.filter(d => /brief/i.test(d.type));
       const otherDocs = docs.filter(d => !/brief/i.test(d.type));
+
+      // Pipeline
+      const pos = PL.positionOf(merged), st = PL.statusOf(merged);
+      const posIdx = PL.positionIndex(pos);
+      const qualCheck = PL.canMoveTo({ ...merged, qualification: 'unqualified', stage: null }, 'p10');
+      const brief = PL.firstDoc(merged, 'Brief');
+      const nx = PL.nextStep(merged);
+      const dv = PL.dealValue(merged);
+      const curComps = toArr(val('competitors'));
+      const setComps = (list) => this.setEdit('competitors', list);
+      const fmtDate = (ts) => { try { return new Date(ts).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return ''; } };
       selected = {
         ...rawSelected,
         brand: val('brand'), category: val('category'), brief: val('brief'), scope: val('scope'), priority: val('priority'), value: val('value'),
@@ -2429,6 +2892,7 @@ class Component extends DCLogic {
         nextMilestone: val('nextMilestone') || '', milestoneDate: val('milestoneDate') || '',
         msHint: val('milestoneDate') ? msInfo(val('milestoneDate')).label : 'pick a date',
         onNextMilestone: on('nextMilestone'), onMilestoneDate: on('milestoneDate'),
+        hasValueNote: !!String(rawSelected.valueNote || '').trim(), valueNote: rawSelected.valueNote || '',
         dirty, clean: !dirty,
         saveStateText: dirty ? '● Unsaved changes' : (s.justSaved ? '✓ Saved · live for everyone' : 'All changes saved'),
         saveStateClass: dirty ? 'save-state dirty' : 'save-state',
@@ -2454,18 +2918,148 @@ class Component extends DCLogic {
         assignChips: (() => { const cur = this.namesOf(curAssignee); const names = this.peopleList(); return names.map(name => ({ name, disabled: !canEdit, style: cur.some(c => sameName(c, name)) ? { background: accent, borderColor: accent, color: '#fff' } : null, toggle: () => canEdit && this.setEdit('assignee', this.toggleName(curAssignee, name)) })); })(),
         assignNewKey: (e) => { if (e.key !== 'Enter') return; const v = s.assignNewText.trim(); if (!v) return; this.setState({ assignNewText: '' }); if (!this.namesOf(curAssignee).some(n => sameName(n, v))) this.setEdit('assignee', this.toggleName(curAssignee, v)); },
         onPriority: on('priority'),
-        onValue: on('value'), onContactPerson: on('contactPerson'), onContactEmail: on('contactEmail'), onSource: on('source'), onTags: on('tags'),
-        pills: s.stages.map(st => ({
-          name: st, disabled: !canEdit,
-          onClick: () => canEdit && this.setStage(rid, st),
-          style: st === rawSelected.stage ? { background: accent, borderColor: accent, color: '#fff' } : null
-        }))
+        onValue: (e) => { const v = e.target.value; this.setEdit('value', v); if (s.valueError) this.setState({ valueError: '' }); },
+        onContactPerson: on('contactPerson'), onContactEmail: on('contactEmail'), onSource: on('source'), onTags: on('tags'),
+        // Stage strip above the tabs
+        pills: PL.POSITIONS.map((k, i) => ({
+          name: k === 'p100' ? 'Won' : PL.positionLabel(k), current: k === pos, disabled: !canEdit,
+          title: k === 'unqualified' ? 'Unqualified' : PL.stageInfo(k).name + ' — ' + PL.stageInfo(k).need,
+          onClick: () => this.requestMove(rid, k),
+          style: k === pos ? { background: POS_COLOR[k] || accent, borderColor: POS_COLOR[k] || accent, color: '#fff' } : (i < posIdx && pos !== 'unqualified' ? { background: hexToRgba(accent, 0.08), borderColor: hexToRgba(accent, 0.3), color: '#1c38c4' } : null)
+        })),
+        isParked: st !== 'active', statusLabel: PL.STATUS_LABELS[st],
+        // Review after migration
+        needsReview: !!rawSelected.needsReview,
+        reviewItems: (() => {
+          const resolved = { no_brief: !!PL.firstDoc(rawSelected, 'Brief'), missing_contract: PL.hasDoc(rawSelected, 'Contract'), value_unparsed: !!PL.dealValue(rawSelected), value_missing: !!PL.dealValue(rawSelected) };
+          const open = toArr(rawSelected.reviewReasons).filter(r => !resolved[r]);
+          return open.length ? open.map(r => PL.REVIEW_LABELS[r] || r) : ['Everything flagged is fixed — check the stage, competitors and differentiator, then mark as reviewed.'];
+        })(),
+        markReviewed: () => this.markReviewed(rid),
+        // Qualification
+        isUnqualified: merged.qualification !== 'qualified',
+        qualLabel: merged.qualification === 'qualified' ? 'Qualified' : 'Unqualified', qualStyle: qualStyleOf(merged.qualification),
+        qualMeta: merged.qualification === 'qualified' ? (rawSelected.qualifiedAt ? 'since ' + fmtDate(rawSelected.qualifiedAt) : '') : 'Needs an intent call and a brief before it enters the pipeline.',
+        intentCallDate: val('intentCallDate') || '', onIntentCallDate: on('intentCallDate'),
+        hasBriefDoc: !!brief, noBriefDoc: !brief, briefHref: brief && brief.url ? brief.url : undefined, briefName: brief ? brief.name : '',
+        goAddBrief: () => this.setState(st2 => ({ drawerTab: 'docs', docError: '', docDraft: { ...st2.docDraft, type: 'Brief' } })),
+        qualifyDisabled: !canEdit || !qualCheck.ok,
+        qualifyHint: !canEdit ? 'View only' : (qualCheck.ok ? 'Ready — moves it to 10%.' : 'Missing: ' + qualCheck.missing.map(m => m.label.toLowerCase()).join(' and ') + '.'),
+        markQualified: () => this.requestMove(rid, 'p10'),
+        // Stage
+        probText: pos === 'unqualified' ? 'Not in pipeline' : (pos === 'p100' ? 'Won · 100%' : PL.positionLabel(pos) + ' · ' + PL.stageInfo(pos).name),
+        weightText: pos === 'unqualified' ? (dv ? 'Deal value ' + PL.formatINR(dv) + ' · counts once qualified' : 'No deal value yet') : (dv ? 'Weighted ' + money(PL.weightedValue(merged)) + ' of ' + PL.formatINR(dv) : 'Add a deal value to see the weighted value'),
+        rungs: PL.STAGES.map((g, i) => ({ label: g.label, name: g.name, need: g.need, current: g.key === pos, disabled: !canEdit,
+          onClick: () => this.requestMove(rid, g.key),
+          style: g.key === pos ? { background: POS_COLOR[g.key], borderColor: POS_COLOR[g.key], color: '#fff' } : (i + 1 < posIdx ? { background: hexToRgba(accent, 0.07), borderColor: hexToRgba(accent, 0.3) } : null) })),
+        hasNext: !!nx, atTop: pos === 'p100',
+        nextTitle: nx ? (pos === 'unqualified' ? 'To qualify (enters 10%)' : 'To reach ' + nx.label) : '',
+        nextChecks: nx ? nx.checks.map(c => ({ label: c.label, cls: 'check ' + (c.ok ? 'check-ok' : 'check-no'), icon: c.ok ? '✓' : '' })) : [],
+        statusOpts: PL.STATUSES.map(k => ({ label: PL.STATUS_LABELS[k], current: k === st, disabled: !canEdit || k === st,
+          onClick: () => this.requestMove(rid, 'status:' + k),
+          style: k === st ? { background: '#14161c', borderColor: '#14161c', color: '#fff' } : null })),
+        engagementNote: val('engagementNote') || '', onEngagementNote: on('engagementNote'),
+        decisionMaker: val('decisionMaker') || '', onDecisionMaker: on('decisionMaker'),
+        scriptApproved: val('scriptApproved') === true, onScriptApproved: onCheck('scriptApproved'),
+        budgetApproved: val('budgetApproved') === true, onBudgetApproved: onCheck('budgetApproved'),
+        confirmationNote: val('confirmationNote') || '', onConfirmationNote: on('confirmationNote'),
+        history: toArr(rawSelected.stageHistory).slice().reverse().map(h => {
+          const title = h.kind === 'status' ? 'Status: ' + (PL.STATUS_LABELS[h.from] || h.from) + ' → ' + (PL.STATUS_LABELS[h.status] || h.status)
+            : h.kind === 'migrated' ? 'Migrated → ' + PL.positionLabel(h.stage)
+            : h.kind === 'created' ? 'Created · Unqualified'
+            : PL.positionLabel(h.from) + ' → ' + PL.positionLabel(h.stage);
+          const note = [h.note && h.kind !== 'created' ? h.note : '', h.override ? 'Master override: ' + (h.overrideReason || '') : ''].filter(Boolean).join(' · ');
+          return { title, meta: (h.by || 'Someone') + ' · ' + fmtDate(h.at), note, hasNote: !!note, cls: 'hist-item' + (h.override ? ' hist-override' : '') };
+        }),
+        historyEmpty: !toArr(rawSelected.stageHistory).length,
+        // Competition + differentiator
+        competitors: curComps.map((c, i) => ({ name: c.name, notes: c.notes || '', canEdit,
+          isEditing: !!(s.compEdit && s.compEdit.i === i), notEditing: !(s.compEdit && s.compEdit.i === i),
+          edit: () => this.setState({ compEdit: { i, name: c.name, notes: c.notes || '' }, compError: '' }),
+          remove: () => setComps(curComps.filter((x, j) => j !== i)) })),
+        competitorsEmpty: curComps.length === 0,
+        addCompetitor: () => {
+          const name = s.compDraft.name.trim(), notes = s.compDraft.notes.trim();
+          if (!name) { this.setState({ compError: 'Type the competitor\'s name.' }); return; }
+          if (curComps.some(c => lc(c.name) === lc(name))) { this.setState({ compError: name + ' is already listed.' }); return; }
+          if (curComps.length >= PL.LIMITS.competitors) { this.setState({ compError: 'Up to ' + PL.LIMITS.competitors + ' competitors.' }); return; }
+          const known = competitorOptions.find(o => lc(o) === lc(name));
+          setComps([...curComps, { name: known || name, notes }]);
+          if (val('competitorsUnknown') === true) this.setEdit('competitorsUnknown', false);
+          this.setState({ compDraft: { name: '', notes: '' }, compError: '' });
+        },
+        competitorsUnknown: val('competitorsUnknown') === true, onCompetitorsUnknown: onCheck('competitorsUnknown'),
+        differentiator: val('differentiator') || '', onDifferentiator: on('differentiator'),
+        diffMissing: !String(val('differentiator') || '').trim() && merged.qualification === 'qualified'
       };
+    }
+
+    // Stage-gate form
+    let gate = null;
+    if (s.gate) {
+      const g = s.gate;
+      const raw = s.prospects.find(x => x.id === g.id);
+      if (raw) {
+        const base = g.id === s.selectedId ? { ...raw, ...(s.edits || {}) } : raw;
+        const probe = { ...base, ...g.fields };
+        const close = () => this.setState({ gate: null });
+        const viewOnly = !this.canEdit(raw);
+        const fv = (k) => g.fields[k] !== undefined ? g.fields[k] : base[k];
+        const common = { close, error: g.error, hasError: !!g.error, note: g.note, onNote: (e) => this.setGate({ note: e.target.value }),
+          noteKey: (e) => { if (e.key === 'Enter') this.gateConfirm(); }, confirm: this.gateConfirm, ownerLabel: raw.assignee || raw.createdBy || 'The owner', viewOnly, canAct: !viewOnly };
+        if (g.mode === 'status') {
+          const label = PL.STATUS_LABELS[g.status];
+          gate = { ...common, title: (g.status === 'active' ? 'Resume ' : 'Mark as ' + label.toLowerCase() + ': ') + raw.brand,
+            sub: g.status === 'active' ? 'It goes back on the board at ' + PL.positionLabel(PL.positionOf(base)) + '.' : 'It keeps its probability (' + PL.positionLabel(PL.positionOf(base)) + ') so it can resume from there.',
+            isForward: false, wantsNote: true, noteLabel: 'Note for the team (optional)', notePlaceholder: g.status === 'lost' ? 'e.g. Went with another agency on price' : 'e.g. Budget freeze until Q2',
+            confirmLabel: g.status === 'active' ? 'Resume deal' : 'Mark ' + label.toLowerCase(), confirmDisabled: false };
+        } else if (g.mode === 'back') {
+          gate = { ...common, title: 'Move ' + raw.brand + ' back to ' + PL.positionLabel(g.target),
+            sub: 'Moving back is always allowed. Add a one-line note — it goes into the stage history and the updates thread.',
+            isForward: false, wantsNote: true, noteLabel: 'Why is it moving back?', notePlaceholder: 'e.g. Client paused the campaign review',
+            confirmLabel: 'Move to ' + PL.positionLabel(g.target), confirmDisabled: !String(g.note || '').trim() };
+        } else {
+          const r = PL.canMoveTo(probe, g.target);
+          const miss = (id) => r.missing.some(m => m.id === id);
+          const gComps = toArr(fv('competitors'));
+          const docType = miss('briefDoc') ? 'Brief' : 'Contract';
+          const canOverride = !viewOnly && !r.ok && s.isMaster;
+          gate = { ...common,
+            title: (PL.positionOf(base) === 'unqualified' && g.target === 'p10' ? 'Qualify ' : 'Move ' + raw.brand + ' to ') + (PL.positionOf(base) === 'unqualified' && g.target === 'p10' ? raw.brand : PL.positionLabel(g.target)),
+            sub: viewOnly ? 'What this deal needs before it can move:' : (r.ok ? 'Every requirement is met.' : 'These must be true before a deal reaches ' + PL.positionLabel(g.target) + '. Fill them in here' + (s.isMaster ? ', or override with a reason.' : '.')),
+            isForward: true, wantsNote: false, canFill: !viewOnly,
+            checks: r.checks.map(c => ({ label: c.label + (r.checks.some(x => x.stage !== c.stage) ? ' (' + PL.positionLabel(c.stage) + ')' : ''), cls: 'check ' + (c.ok ? 'check-ok' : 'check-no'), icon: c.ok ? '✓' : '' })),
+            needIntent: miss('intentCallDate') || g.fields.intentCallDate !== undefined, intentCallDate: fv('intentCallDate') || '', onIntent: (e) => this.setGateField('intentCallDate', e.target.value),
+            showDoc: miss('briefDoc') || miss('contractDoc'), docType, docName: g.doc.name, docUrl: g.doc.url,
+            onDocName: (e) => { const v = e.target.value; this.setGate({ doc: { ...this.state.gate.doc, name: v } }); },
+            onDocUrl: (e) => { const v = e.target.value; this.setGate({ doc: { ...this.state.gate.doc, url: v } }); },
+            docBtnLabel: 'Add ' + docType + ' link', addDoc: () => this.gateAddDoc(docType),
+            needEngagement: miss('engagementNote') || g.fields.engagementNote !== undefined, engagementNote: fv('engagementNote') || '', onEngagement: (e) => this.setGateField('engagementNote', e.target.value),
+            needDiff: miss('differentiator') || g.fields.differentiator !== undefined, differentiator: fv('differentiator') || '', onDiff: (e) => this.setGateField('differentiator', e.target.value),
+            needCompetitors: miss('competitors') || (r.checks.some(c => c.id === 'competitors') && !!g.fields.competitors),
+            comps: gComps.map((c, i) => ({ name: c.name, notes: c.notes || '', remove: () => this.setGateField('competitors', gComps.filter((x, j) => j !== i)) })),
+            compName: g.comp.name, compNotes: g.comp.notes,
+            onCompName: (e) => { const v = e.target.value; this.setGate({ comp: { ...this.state.gate.comp, name: v } }); },
+            onCompNotes: (e) => { const v = e.target.value; this.setGate({ comp: { ...this.state.gate.comp, notes: v } }); },
+            addComp: () => { const n = g.comp.name.trim(); if (!n) return; if (gComps.some(c => lc(c.name) === lc(n))) { this.setGate({ comp: { name: '', notes: '' } }); return; }
+              const known = competitorOptions.find(o => lc(o) === lc(n));
+              this.setState(st2 => ({ gate: { ...st2.gate, error: '', comp: { name: '', notes: '' }, fields: { ...st2.gate.fields, competitors: [...gComps, { name: known || n, notes: g.comp.notes.trim() }], competitorsUnknown: false } } })); },
+            competitorsUnknown: fv('competitorsUnknown') === true, onUnknown: (e) => this.setGateField('competitorsUnknown', !!e.target.checked),
+            needDecisionMaker: miss('decisionMaker') || g.fields.decisionMaker !== undefined, decisionMaker: fv('decisionMaker') || '', onDecisionMaker: (e) => this.setGateField('decisionMaker', e.target.value),
+            needScript: miss('scriptApproved') || g.fields.scriptApproved !== undefined, scriptApproved: fv('scriptApproved') === true, onScript: (e) => this.setGateField('scriptApproved', !!e.target.checked),
+            needBudget: miss('budgetApproved') || g.fields.budgetApproved !== undefined, budgetApproved: fv('budgetApproved') === true, onBudget: (e) => this.setGateField('budgetApproved', !!e.target.checked),
+            needConfirmation: miss('confirmationNote') || g.fields.confirmationNote !== undefined, confirmationNote: fv('confirmationNote') || '', onConfirmation: (e) => this.setGateField('confirmationNote', e.target.value),
+            canOverride, reason: g.reason, onReason: (e) => this.setGate({ reason: e.target.value }),
+            needMasterHint: !viewOnly && !r.ok && !s.isMaster,
+            confirmLabel: r.ok || !canOverride ? (PL.positionOf(base) === 'unqualified' && g.target === 'p10' ? 'Mark as qualified' : 'Move to ' + PL.positionLabel(g.target)) : 'Override and move',
+            confirmDisabled: !(r.ok || (canOverride && String(g.reason || '').trim())) };
+        }
+      }
     }
 
     const myNotifs = s.notifications.filter(n => sameName(n.to, s.viewerName)).map(n => ({
       ...n,
-      verb: n.kind === 'assign' ? 'assigned you' : 'tagged you on',
+      verb: n.kind === 'assign' ? 'assigned you' : n.kind === 'stage' ? 'moved' : 'tagged you on',
       when: timeAgo(n.ts),
       style: n.read ? null : { background: hexToRgba(accent, 0.06), borderColor: hexToRgba(accent, 0.35) },
       open: () => this.openNotif(n)
@@ -2545,7 +3139,6 @@ class Component extends DCLogic {
       saveDocEdit: this.saveDocEdit, cancelDocEdit: () => this.setState({ docEdit: null }),
       updEditText: s.updEditText, setUpdEditText: (e) => this.setState({ updEditText: e.target.value }),
       saveUpdEdit: this.saveUpdEdit, cancelUpdEdit: () => this.setState({ updEdit: null }),
-      stageRenameText: s.stageRenameText, setStageRenameText: this.setStageRenameText,
       gmailEnabled: !!GOOGLE_CLIENT_ID,
       gmailLabel: s.gmailEmail ? '✓ ' + s.gmailEmail.split('@')[0] : 'Sign in with Gmail',
       gmailTitle: s.gmailEmail ? 'Sending mail as ' + s.gmailEmail + ' — click to sign out' : 'Emails you trigger will be sent from your own Gmail',
@@ -2579,15 +3172,15 @@ class Component extends DCLogic {
       todayLabel: new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }),
       pipeline: columns.map((c, i) => { const L = 50 + Math.round((i / Math.max(1, columns.length - 1)) * 36); const col = 'hsl(228, 92%, ' + L + '%)';
         return { name: c.name, count: c.count, style: { flexGrow: c.count, flexBasis: 0, background: col, display: c.count ? 'block' : 'none' }, dot: { background: col }, select: () => { c.mSelect && c.mSelect(); if (isWide) { const k = document.querySelector('.kanban'); const el = k && k.children[i]; if (k && el) k.scrollTo({ left: el.offsetLeft - k.offsetLeft - 8, behavior: 'smooth' }); } } }; }),
-      winRingStyle: (() => { const d = s.prospects.filter(p => /\bwon\b|\bwin\b/i.test(p.stage || '')).length, l = s.prospects.filter(p => /lost|declin|reject|dropped/i.test(p.stage || '')).length; const pct = (d + l) ? Math.round(d / (d + l) * 100) : 0;
-        return { background: 'conic-gradient(#6f8cff ' + pct + '%, rgba(255,255,255,0.12) 0)' }; })(),
+      winRingStyle: { background: 'conic-gradient(#6f8cff ' + winPct + '%, rgba(255,255,255,0.12) 0)' },
       filtersCls: s.filtersOpen ? 'filters-open' : 'filters-closed',
       toggleFilters: () => this.setState(st => ({ filtersOpen: !st.filtersOpen })),
       filtersLabel: (s.filtersOpen ? 'Hide filters' : 'Filters') + (activeFilters.filter(x => x !== 'search').length ? ' · ' + activeFilters.filter(x => x !== 'search').length : ''),
       filtersBtnStyle: activeFilters.filter(x => x !== 'search').length ? { borderColor: accent, color: accent } : null,
       drawerTabs: (() => { const sel = s.selectedId ? s.prospects.find(x => x.id === s.selectedId) : null; if (!sel) return [];
-        const tabs = [['details', 'Details', ''], ['scope', 'Scope', sel.deliverables.length || ''], ['docs', 'Docs', sel.docs.length || ''], ['updates', 'Updates', sel.updates.filter(u => !u.system).length || '']];
+        const tabs = [['pipeline', 'Pipeline', sel.needsReview ? '!' : ''], ['details', 'Details', ''], ['scope', 'Scope', sel.deliverables.length || ''], ['docs', 'Docs', sel.docs.length || ''], ['updates', 'Updates', sel.updates.filter(u => !u.system).length || '']];
         return tabs.map(([k, label, count]) => ({ label, count, style: s.drawerTab === k ? { background: '#fff', color: '#14161c', boxShadow: '0 1px 3px rgba(20,22,28,0.12)' } : null, select: () => this.setState({ drawerTab: k }) })); })(),
+      tabPipelineCls: s.drawerTab === 'pipeline' ? 'tab-on' : 'tab-off',
       tabDetailsCls: s.drawerTab === 'details' ? 'tab-on' : 'tab-off',
       tabScopeCls: s.drawerTab === 'scope' ? 'tab-on' : 'tab-off',
       tabDocsCls: s.drawerTab === 'docs' ? 'tab-on' : 'tab-off',
@@ -2595,18 +3188,50 @@ class Component extends DCLogic {
       showSaveBar: !!(selected && selected.canEdit && (s.drawerTab !== 'updates' || selected.dirty)),
       totalCount: s.prospects.length, shownCount: filtered.length, hiddenCount: s.prospects.length - filtered.length,
       hasHidden: s.prospects.length > filtered.length && activeFilters.length > 0, activeFilters: activeFilters.join(', '),
-      clearFilters: () => this.setState({ search: '', filterAssignee: '', filterPriority: '', filterCategory: '', filterTag: '' }),
+      clearFilters: () => this.setState({ search: '', filterAssignee: '', filterPriority: '', filterCategory: '', filterTag: '', filterQual: '', filterStage: '', filterCompetitor: '', filterNoDiff: false, filterReview: false }),
       liveCls: 'live ' + (s.liveOpen ? 'live-open' : 'live-closed'),
       liveOpen: s.liveOpen, toggleLive: () => this.setState(st => ({ liveOpen: !st.liveOpen, liveSeenTs: Date.now() })),
       liveItems: s.activity.slice(0, 60).map(a => ({ who: a.who, text: a.text, when: timeAgo(a.ts), cls: 'live-item' + (a.ts > s.liveSeenTs && !sameName(a.who, s.viewerName) ? ' live-new' : '') })),
       liveEmpty: s.activity.length === 0,
       liveCountLabel: (() => { const n = s.activity.filter(a => a.ts > s.liveSeenTs && !sameName(a.who, s.viewerName)).length; return n ? n + ' new' : (s.liveOpen ? 'Hide' : 'Show'); })(),
       liveDotStyle: { background: s.syncStatus === 'live' ? '#1f9d55' : s.syncStatus === 'error' ? '#a63244' : '#c99a00' },
-      newStageName: s.newStageName,
-      setNewStageName: this.setNewStageName,
-      addStage: this.addStage,
       filteredList: filtered,
-      stats: { total: totalShown, active, won, lost, parked, winRate, winRateNote, stalled },
+      tableList,
+      stats: { total: total - lost, qualified: qualifiedN, unqualified: total - qualifiedN,
+        pipelineValue: money(pipelineValue), weightedValue: money(weightedPipeline),
+        pipelineNote: open.length + ' open deal' + (open.length === 1 ? '' : 's') + (noValue ? ', ' + noValue + ' without a value' : ''),
+        wonValueNote: won ? 'Won value ' + money(wonList.reduce((a, p) => a + PL.dealValue(p), 0)) : 'No won deals yet',
+        won, lost, parked, winRate, winRateNote, stalled },
+      gateOpen: !!gate, gate: gate || { checks: [], comps: [] },
+      stageOptions: PL.STAGES.map(g => ({ key: g.key, label: g.key === 'p100' ? 'Won (100%)' : g.label + ' · ' + g.name })),
+      competitorOptions,
+      filterQual: s.filterQual, setFilterQual: this.setFilterQual,
+      filterStage: s.filterStage, setFilterStage: this.setFilterStage,
+      filterCompetitor: s.filterCompetitor, setFilterCompetitor: this.setFilterCompetitor,
+      filterNoDiff: s.filterNoDiff, toggleNoDiff: this.toggleNoDiff, noDiffCount,
+      noDiffChipStyle: s.filterNoDiff ? { background: '#7a4f00', borderColor: '#7a4f00', color: '#fff' } : null,
+      filterReview: s.filterReview, toggleReview: this.toggleReview, reviewCount, hasReviewItems: reviewCount > 0 || s.filterReview,
+      reviewChipStyle: s.filterReview ? { background: '#9c2a3e', borderColor: '#9c2a3e', color: '#fff' } : { borderColor: '#f1c0ca', color: '#9c2a3e' },
+      sortByProb: () => this.sortBy('prob'), sortByWeighted: () => this.sortBy('weighted'),
+      sortProbIcon: sortIcon('prob'), sortWeightedIcon: sortIcon('weighted'), sortProbAria: sortAria('prob'), sortWeightedAria: sortAria('weighted'),
+      compDraft: s.compDraft, compError: s.compError, hasCompError: !!s.compError,
+      setCompDraftName: (e) => { const v = e.target.value; this.setState(st => ({ compDraft: { ...st.compDraft, name: v }, compError: '' })); },
+      setCompDraftNotes: (e) => { const v = e.target.value; this.setState(st => ({ compDraft: { ...st.compDraft, notes: v } })); },
+      compDraftKey: (e) => { if (e.key === 'Enter' && selected) selected.addCompetitor(); },
+      compEdit: s.compEdit || { name: '', notes: '' },
+      setCompEditName: (e) => { const v = e.target.value; this.setState(st => ({ compEdit: { ...st.compEdit, name: v } })); },
+      setCompEditNotes: (e) => { const v = e.target.value; this.setState(st => ({ compEdit: { ...st.compEdit, notes: v } })); },
+      cancelCompEdit: () => this.setState({ compEdit: null, compError: '' }),
+      saveCompEdit: () => {
+        const ce = s.compEdit; if (!ce || !rawSelected) return;
+        const name = String(ce.name || '').trim(); if (!name) { this.setState({ compError: 'A competitor needs a name.' }); return; }
+        const cur = toArr(s.edits.competitors !== undefined ? s.edits.competitors : rawSelected.competitors);
+        if (cur.some((c, j) => j !== ce.i && lc(c.name) === lc(name))) { this.setState({ compError: name + ' is already listed.' }); return; }
+        this.setEdit('competitors', cur.map((c, j) => j === ce.i ? { name, notes: String(ce.notes || '').trim() } : c));
+        this.setState({ compEdit: null, compError: '' });
+      },
+      valueError: s.valueError, hasValueError: !!s.valueError,
+      draftError: s.draftError, hasDraftError: !!s.draftError,
       drawerOpen: !!selected,
       selected,
       stop: this.stop,
@@ -2644,7 +3269,8 @@ class Component extends DCLogic {
       masterLabel: s.isMaster ? 'Master · on' : 'Master',
       masterBtnStyle: s.isMaster ? { background: '#14161c', borderColor: '#14161c', color: '#fff' } : null,
       toggleMaster: this.toggleMaster,
-      pinOpen: s.pinOpen, pinInput: s.pinInput, pinError: s.pinError, setPinInput: this.setPinInput, pinKey: this.pinKey, unlockMaster: this.unlockMaster, closePin: this.closePin,
+      pinOpen: s.pinOpen, pinInput: s.pinInput, pinError: s.pinError, hasPinError: !!s.pinError, pinChecking: !!s.pinChecking, pinBtnLabel: s.pinChecking ? 'Checking…' : 'Unlock',
+      setPinInput: this.setPinInput, pinKey: this.pinKey, unlockMaster: this.unlockMaster, closePin: this.closePin,
       teamOpen: s.teamOpen, openTeam: this.openTeam, closeTeam: this.closeTeam,
       teamRows: this.peopleList().map(name => {
         const canEditEmail = s.isMaster || sameName(name, s.viewerName);
@@ -2658,9 +3284,9 @@ class Component extends DCLogic {
       teamEmpty: this.peopleList().length === 0,
       newPerson: s.newPerson, setNewPersonName: this.setNewPersonName, setNewPersonEmail: this.setNewPersonEmail, addPerson: this.addPerson,
       newDeliverable: s.newDeliverable, setNewDeliverable: this.setNewDeliverable, deliverableKey: this.deliverableKey, addDeliverable: this.addDeliverable,
-      docDraft: s.docDraft, setDocType: this.setDocType, setDocName: this.setDocName, setDocUrl: this.setDocUrl, onDocFile: this.onDocFile, addDoc: this.addDoc,
-      docFileLabel: s.docFileName ? 'Attached: ' + s.docFileName : 'Or upload a file',
-      docBtnLabel: s.uploading ? 'Uploading…' : 'Add document',
+      docDraft: s.docDraft, setDocType: this.setDocType, setDocName: this.setDocName, setDocUrl: this.setDocUrl, addDoc: this.addDoc,
+      docUrlKey: (e) => { if (e.key === 'Enter') this.addDoc(); },
+      docBtnLabel: 'Add link',
       docError: s.docError, hasDocError: !!s.docError,
       emailEnabled: (this.props.emailMode ?? 'auto') !== 'off',
       emailTagged: s.emailTagged, toggleEmailTagged: () => this.setState(st => ({ emailTagged: !st.emailTagged })),

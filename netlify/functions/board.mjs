@@ -1,4 +1,9 @@
+import '../../pipeline.js';
 import { sql, json } from './_db.mjs';
+import { checkMaster } from './_auth.mjs';
+
+const P = globalThis.AtomPipeline;
+const MAX_BODY = 5 * 1024 * 1024;
 
 export default async (req) => {
   try {
@@ -13,14 +18,33 @@ export default async (req) => {
       return json(rows.map(r => ({ ...r, updated_at: new Date(r.updated_at).toISOString() })));
     }
     if (req.method === 'POST') {
-      const { rows } = await req.json();
-      if (!Array.isArray(rows) || !rows.length) return json({ ok: true });
+      if (Number(req.headers.get('content-length') || 0) > MAX_BODY) return json({ error: 'payload_too_large' }, 413);
+      let body;
+      try { body = await req.json(); } catch (e) { return json({ error: 'invalid_json' }, 400); }
+      const rows = Array.isArray(body?.rows) ? body.rows.filter(r => r && typeof r.key === 'string' && r.key.length <= 64) : [];
+      if (!rows.length) return json({ ok: true });
+
+      // Every write to the prospects list goes through the same stage gates the page uses.
+      let rejected = [];
+      const pr = rows.find(r => r.key === 'prospects');
+      if (pr) {
+        if (!Array.isArray(pr.data)) return json({ error: 'prospects must be a list' }, 400);
+        const cur = await sql`select data from atom_board where key = 'prospects'`;
+        const before = cur.length && Array.isArray(cur[0].data) ? cur[0].data : [];
+        const pin = req.headers.get('x-master-pin');
+        let isMaster = false;
+        if (pin) { const m = await checkMaster(req, pin); isMaster = m.ok; }
+        const review = P.reviewProspectsWrite(before, pr.data, { isMaster });
+        pr.data = review.prospects;
+        rejected = review.rejected;
+      }
+      if (rows.some(r => r.key === 'schema')) return json({ error: 'schema is written by the migration script only' }, 403);
+
       for (const r of rows) {
-        if (!r || typeof r.key !== 'string') continue;
         await sql`insert into atom_board (key, data, updated_at) values (${r.key}, ${JSON.stringify(r.data ?? null)}::jsonb, clock_timestamp())
                   on conflict (key) do update set data = excluded.data, updated_at = clock_timestamp()`;
       }
-      return json({ ok: true });
+      return json({ ok: true, rejected });
     }
     return json({ error: 'method' }, 405);
   } catch (e) { return json({ error: String(e.message || e) }, 500); }
