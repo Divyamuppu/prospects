@@ -648,6 +648,16 @@
   .db-banner .btn-ghost { flex-shrink: 0; }
   .db-banner-title { font-weight: 700; }
   .db-hidden { display: none !important; }
+  .bk { display: grid; gap: 18px; }
+  .bk-block { display: grid; gap: 8px; justify-items: start; padding: 16px; border: 1px solid #e6e8ef; border-radius: 14px; }
+  .bk-block .drawer-sub { margin: 0; }
+  .bk .btn-ghost { border: 1px solid #d5d8e2; border-radius: 10px; padding: 9px 16px; background: #fff; }
+  .bk-file { position: relative; cursor: pointer; }
+  .bk-file input { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; }
+  .bk-preview { display: grid; gap: 6px; justify-items: start; width: 100%; padding: 12px 14px; background: #f5f6fa; border-radius: 12px; }
+  .bk-name { font-weight: 700; word-break: break-all; }
+  .bk-count { font-size: 14px; }
+  .bk-done { color: #1b6b45; font-weight: 600; }
   @media (max-width: 700px) { .db-banner { flex-direction: column; align-items: stretch; } }
   /* ---- Home ---- */
   .controls-row.controls-home{background:transparent !important;border:none !important;box-shadow:none !important;padding:0 !important;justify-content:flex-end;margin-bottom:4px;}
@@ -769,6 +779,7 @@
   </div>
   </div>
 
+  <div class="{{outdatedCls}}" role="alert"><div class="db-banner-text"><span class="db-banner-title">{{outdatedTitle}}</span><span>{{outdatedText}}</span></div></div>
   <div class="{{dbBannerCls}}" role="status">
     <div class="db-banner-text"><span class="db-banner-title">{{dbTitle}}</span><span>{{dbText}}</span></div>
     <button class="{{dbRetryCls}}" onClick="{{retryDb}}">Try again</button>
@@ -1291,6 +1302,31 @@
       <div class="mg-tabs">
         <sc-for list="{{mgTabs}}" as="t" hint-placeholder-count="5"><button class="tag-chip" style="{{t.style}}" onClick="{{t.select}}">{{t.label}}</button></sc-for>
       </div>
+      <sc-if value="{{mgIsBackup}}" hint-placeholder-val="{{false}}">
+        <div class="bk">
+          <div class="bk-block">
+            <div class="section-title">Download a backup</div>
+            <p class="drawer-sub">{{bkDownloadText}}</p>
+            <button class="btn-ghost" onClick="{{downloadBackup}}">Download backup</button>
+          </div>
+          <div class="bk-block">
+            <div class="section-title">Restore from a backup</div>
+            <p class="drawer-sub">{{bkRestoreText}}</p>
+            <label class="btn-ghost bk-file">Choose backup file<input type="file" accept=".json,application/json" onChange="{{readBackupFile}}"></label>
+            <sc-if value="{{bk.hasPreview}}" hint-placeholder-val="{{false}}">
+              <div class="bk-preview">
+                <div class="bk-name">{{bk.name}}</div>
+                <div class="bk-count">{{bk.countText}}</div>
+                <div class="drawer-sub">{{bk.summary}}</div>
+                <button class="btn-primary" style="background:{{accent}}" onClick="{{doRestore}}" disabled="{{bk.busy}}">{{bk.btnLabel}}</button>
+              </div>
+            </sc-if>
+            <sc-if value="{{bk.hasError}}" hint-placeholder-val="{{false}}"><div class="err">{{bk.error}}</div></sc-if>
+            <sc-if value="{{bk.hasDone}}" hint-placeholder-val="{{false}}"><div class="bk-done">{{bk.done}}</div></sc-if>
+          </div>
+        </div>
+      </sc-if>
+      <sc-if value="{{mgNotBackup}}" hint-placeholder-val="{{true}}">
       <p class="drawer-sub" style="margin:0 0 10px;">{{mgDesc}}</p>
       <div class="team-list">
         <sc-for list="{{mgRows}}" as="r" hint-placeholder-count="4">
@@ -1307,6 +1343,7 @@
         <input class="post-input" placeholder="{{mgAddPlaceholder}}" value="{{mgNew}}" onChange="{{setMgNew}}" onKeyDown="{{mgNewKey}}">
         <button class="post-btn" style="background:{{accent}}" onClick="{{mgAdd}}">Add</button>
       </div>
+      </sc-if>
     </div>
   </div>
 </sc-if>
@@ -1552,7 +1589,7 @@ function neonClient() {
     } catch (e) { return { data: null, error: { message: e.message, context: { status: 0, json: async () => ({}) } } }; }
   };
   const post = (path, body, withMaster) => {
-    const headers = { 'Content-Type': 'application/json' };
+    const headers = { 'Content-Type': 'application/json', 'X-Board-Version': String(RL.BOARD_VERSION) };
     if (withMaster) { try { const pin = localStorage.getItem(MASTER_PIN_KEY); if (pin) headers['X-Master-Pin'] = pin; } catch (e) {} }
     return call(path, { method: 'POST', headers, body: JSON.stringify(body) });
   };
@@ -1711,6 +1748,7 @@ class Component extends DCLogic {
     categories: [...CATEGORIES],
     docTypes: [...DOC_TYPES],
     mgOpen: false, mgTab: 'stages', mgDrafts: {}, mgNew: '',
+    mgRestore: null, outdated: false,
     delivDrafts: {}, docEdit: null, updEdit: null, updEditText: '', nameDrafts: {},
     catOpen: false, catDrafts: {}, newCatName: '',
     priorities: [...PRIORITIES],
@@ -1951,7 +1989,10 @@ class Component extends DCLogic {
     this._dirty.clear();
     if (!rows.length) return;
     this._sb.from(TABLE).upsert(rows).then(({ data, error }) => {
-      if (error) { console.warn('[board]', error.message); this.setState({ syncStatus: 'error' }); return; }
+      if (error) {
+        if (error.context && error.context.status === 409) { this.onOutdated(); return; }
+        console.warn('[board]', error.message); this.setState({ syncStatus: 'error' }); return;
+      }
       const rej = data && Array.isArray(data.rejected) ? data.rejected : [];
       if (rej.length) this.onRejected(rej);
     });
@@ -2088,7 +2129,67 @@ class Component extends DCLogic {
     const fld = MG[key].field; return p[fld] === old ? { ...p, [fld]: n } : p;
   };
   mgCount = (key, item) => key === 'docTypes' ? this.state.prospects.reduce((a, p) => a + p.docs.filter(d => d.type === item).length, 0) : this.state.prospects.filter(p => p[MG[key].field] === item).length;
-  openMg = () => this.setState({ mgOpen: true, mgDrafts: {}, mgNew: '' });
+  openMg = () => this.setState({ mgOpen: true, mgDrafts: {}, mgNew: '', mgRestore: null });
+  // The server refused a save because this page is older than the server's rules: reload once to get the new page.
+  onOutdated = () => {
+    let recent = false;
+    try { recent = Date.now() - Number(sessionStorage.getItem('atom-outdated-reload') || 0) < 60000; } catch (e) {}
+    this.setState({ outdated: true, syncStatus: 'error' });
+    if (recent) return;
+    try { sessionStorage.setItem('atom-outdated-reload', String(Date.now())); } catch (e) {}
+    setTimeout(() => { try { window.location.reload(); } catch (e) {} }, 1500);
+  };
+  // Backup: everything this page holds, as a file.
+  downloadBackup = () => {
+    const data = { exportedAt: new Date().toISOString(), boardVersion: RL.BOARD_VERSION, exportedBy: this.state.viewerName || '', ...pickShared(this.state) };
+    const blob = new Blob([JSON.stringify(data, null, 1)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'prospects-backup-' + new Date().toISOString().slice(0, 10) + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  readBackupFile = (e) => {
+    const file = e.target.files && e.target.files[0];
+    e.target.value = '';
+    if (!file) return;
+    if (file.size > 8 * 1024 * 1024) { this.setState({ mgRestore: { error: 'That file is too large to be a board backup.' } }); return; }
+    const fr = new FileReader();
+    fr.onerror = () => this.setState({ mgRestore: { error: 'Could not read that file.' } });
+    fr.onload = () => {
+      let obj;
+      try { obj = JSON.parse(String(fr.result || '')); } catch (err) { this.setState({ mgRestore: { error: 'That file is not a board backup (it is not valid JSON).' } }); return; }
+      const src = obj && typeof obj === 'object' ? (obj.data && typeof obj.data === 'object' && !Array.isArray(obj.data) ? obj.data : obj) : null;
+      if (!src || !Array.isArray(src.prospects) || !src.prospects.length) { this.setState({ mgRestore: { error: 'That file has no prospects in it.' } }); return; }
+      const list = normKey('prospects', src.prospects);
+      const byStage = {};
+      list.forEach(p => { byStage[p.stage] = (byStage[p.stage] || 0) + 1; });
+      const stageOrder = Array.isArray(src.stages) && src.stages.length ? src.stages : this.state.stages;
+      const parts = [...stageOrder.filter(st => byStage[st]), ...Object.keys(byStage).filter(st => !stageOrder.includes(st))].map(st => st + ' ' + byStage[st]);
+      const data = {};
+      SHARED.forEach(k => { if (src[k] !== undefined) data[k] = src[k]; });
+      this.setState({ mgRestore: { name: file.name, data, count: list.length, qualified: list.filter(p => RL.isQualified(p)).length, summary: parts.join(' · '), error: '', busy: false, done: '' } });
+    };
+    fr.readAsText(file);
+  };
+  doRestore = async () => {
+    const r = this.state.mgRestore;
+    if (!r || !r.data || r.busy || !this.state.isMaster) return;
+    if (!window.confirm('Replace the board for everyone with this backup (' + r.count + ' prospects)? The current board is copied to a backup table first.')) return;
+    this.setState({ mgRestore: { ...r, busy: true, error: '' } });
+    let pin = ''; try { pin = localStorage.getItem(MASTER_PIN_KEY) || ''; } catch (e) {}
+    try {
+      const res = await fetch(API_BASE + '/restore', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Master-Pin': pin, 'X-Board-Version': String(RL.BOARD_VERSION) }, body: JSON.stringify({ data: r.data }) });
+      let j = {}; try { j = await res.json(); } catch (e) {}
+      if (!res.ok || !j.ok) { this.setState({ mgRestore: { ...r, busy: false, error: j.error || ('Restore failed (' + res.status + ').') } }); return; }
+      const restored = normShared(j.data || {});
+      this._dirty = new Set(); this._sentHist = {};
+      this._remote = true;
+      this.setState({ ...restored, mgRestore: { ...r, busy: false, data: null, done: 'Restored ' + j.count + ' prospects. The previous board was saved as ' + j.backupTable + '.' } });
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(pickShared({ ...this.state, ...restored }))); } catch (e) {}
+      this.saved('Board', 'Restored from ' + r.name + '.');
+    } catch (e) { this.setState({ mgRestore: { ...r, busy: false, error: 'Could not reach the server. Nothing was changed.' } }); }
+  };
   closeMg = () => {
     if (Object.keys(this.state.mgDrafts).length && !window.confirm('You have unsaved names. Close without saving?')) return;
     this.setState({ mgOpen: false, mgDrafts: {} });
@@ -3204,6 +3305,7 @@ class Component extends DCLogic {
       }
     }
 
+    const mgK = MG[s.mgTab] ? s.mgTab : 'stages';
     const myNotifs = s.notifications.filter(n => sameName(n.to, s.viewerName)).map(n => ({
       ...n,
       verb: n.kind === 'assign' ? 'assigned you' : n.kind === 'stage' ? 'updated' : 'tagged you on',
@@ -3277,14 +3379,22 @@ class Component extends DCLogic {
       liveNewCount: s.activity.filter(a => a.ts > s.liveSeenTs && !sameName(a.who, s.viewerName)).length,
       hasLiveNew: s.activity.some(a => a.ts > s.liveSeenTs && !sameName(a.who, s.viewerName)),
       mgOpen: s.mgOpen, openMg: this.openMg, closeMg: this.closeMg,
-      mgTabs: [...Object.keys(MG).map(k => ({ label: MG[k].label, style: s.mgTab === k ? { background: accent, borderColor: accent, color: '#fff' } : null, select: () => this.setState({ mgTab: k, mgNew: '' }) }))],
-      mgDesc: 'Add, rename or delete ' + MG[s.mgTab].label.toLowerCase() + '. Renaming updates every prospect that uses it.',
-      mgRows: s[s.mgTab].map(item => { const dk = s.mgTab + '|' + item, d = s.mgDrafts[dk]; const dirtyM = d !== undefined && d.trim() && d.trim() !== item; const n = this.mgCount(s.mgTab, item); const unit = s.mgTab === 'docTypes' ? ' doc' : ' prospect';
+      mgIsBackup: s.mgTab === 'backup', mgNotBackup: s.mgTab !== 'backup',
+      downloadBackup: this.downloadBackup, readBackupFile: this.readBackupFile, doRestore: this.doRestore,
+      bkDownloadText: 'Saves every prospect, stage, person and update this page holds as a file. Keep it somewhere safe.',
+      bkRestoreText: 'Replaces the board for everyone with a backup file. The current board is copied to a backup table on the server first, so this can be undone.',
+      bk: (() => { const r = s.mgRestore || {}; return { hasPreview: !!r.data, name: r.name || '', countText: r.count ? r.count + ' prospects · ' + (r.qualified || 0) + ' qualified' : '', summary: r.summary || '', busy: !!r.busy, btnLabel: r.busy ? 'Restoring…' : 'Restore ' + (r.count || 0) + ' prospects', hasError: !!r.error, error: r.error || '', hasDone: !!r.done, done: r.done || '' }; })(),
+      outdatedCls: s.outdated ? 'db-banner db-banner-err' : 'db-banner db-hidden',
+      outdatedTitle: 'This page is out of date.',
+      outdatedText: ' Your last change was not saved. Reload the page to get the latest version, then make the change again.',
+      mgTabs: [...Object.keys(MG).map(k => ({ label: MG[k].label, style: s.mgTab === k ? { background: accent, borderColor: accent, color: '#fff' } : null, select: () => this.setState({ mgTab: k, mgNew: '' }) })), ...(s.isMaster ? [{ label: 'Backup', style: s.mgTab === 'backup' ? { background: accent, borderColor: accent, color: '#fff' } : null, select: () => this.setState({ mgTab: 'backup', mgNew: '' }) }] : [])],
+      mgDesc: 'Add, rename or delete ' + MG[mgK].label.toLowerCase() + '. Renaming updates every prospect that uses it.',
+      mgRows: (s[mgK] || []).map(item => { const dk = mgK + '|' + item, d = s.mgDrafts[dk]; const dirtyM = d !== undefined && d.trim() && d.trim() !== item; const n = this.mgCount(mgK, item); const unit = mgK === 'docTypes' ? ' doc' : ' prospect';
         return { name: d !== undefined ? d : item, count: n + unit + (n === 1 ? '' : 's'), clean: !dirtyM, saveLabel: dirtyM ? 'Save' : '✓ Saved',
           onName: (e) => { const v = e.target.value; this.setState(st => ({ mgDrafts: { ...st.mgDrafts, [dk]: v } })); },
-          onKey: (e) => { if (e.key === 'Enter') this.mgRename(s.mgTab, item); }, save: () => this.mgRename(s.mgTab, item), remove: () => this.mgRemove(s.mgTab, item) }; }),
-      mgEmpty: s[s.mgTab].length === 0,
-      mgAddPlaceholder: 'New ' + MG[s.mgTab].one,
+          onKey: (e) => { if (e.key === 'Enter') this.mgRename(mgK, item); }, save: () => this.mgRename(mgK, item), remove: () => this.mgRemove(mgK, item) }; }),
+      mgEmpty: (s[mgK] || []).length === 0,
+      mgAddPlaceholder: 'New ' + MG[mgK].one,
       mgNew: s.mgNew, setMgNew: (e) => this.setState({ mgNew: e.target.value }), mgNewKey: (e) => { if (e.key === 'Enter') this.mgAdd(); }, mgAdd: this.mgAdd,
       docEdit: s.docEdit || { type: '', name: '', url: '' },
       setDocEditType: (e) => { const v = e.target.value; this.setState(st => ({ docEdit: { ...st.docEdit, type: v } })); },

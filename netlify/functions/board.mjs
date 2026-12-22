@@ -19,6 +19,8 @@ export default async (req) => {
     }
     if (req.method === 'POST') {
       if (Number(req.headers.get('content-length') || 0) > MAX_BODY) return json({ error: 'payload_too_large' }, 413);
+      // Pages from before the current version would save deals in an old format: refuse, they must reload.
+      if (Number(req.headers.get('x-board-version') || 0) < R.BOARD_VERSION) return json({ error: 'outdated_client', message: 'This page is an older version of the board. Reload to keep working.' }, 409);
       let body;
       try { body = await req.json(); } catch (e) { return json({ error: 'invalid_json' }, 400); }
       const rows = Array.isArray(body?.rows) ? body.rows.filter(r => r && typeof r.key === 'string' && r.key.length <= 64) : [];
@@ -29,14 +31,17 @@ export default async (req) => {
       const pr = rows.find(r => r.key === 'prospects');
       if (pr) {
         if (!Array.isArray(pr.data)) return json({ error: 'prospects must be a list' }, 400);
-        const cur = await sql`select key, data from atom_board where key = any(${['prospects', 'stages']})`;
+        const cur = await sql`select key, data from atom_board where key = any(${['prospects', 'stages', 'deletedIds']})`;
         const before = (cur.find(r => r.key === 'prospects') || {}).data;
         const sentStages = rows.find(r => r.key === 'stages');
         const stages = Array.isArray(sentStages?.data) ? sentStages.data : (cur.find(r => r.key === 'stages') || {}).data;
         const pin = req.headers.get('x-master-pin');
         let isMaster = false;
         if (pin) isMaster = (await checkMaster(req, pin)).ok;
-        const review = R.reviewProspectsWrite(Array.isArray(before) ? before : [], pr.data, { isMaster, stages: Array.isArray(stages) ? stages : [] });
+        const sentDel = rows.find(r => r.key === 'deletedIds');
+        const storedDel = (cur.find(r => r.key === 'deletedIds') || {}).data;
+        const deletedIds = [...(Array.isArray(storedDel) ? storedDel : []), ...(Array.isArray(sentDel?.data) ? sentDel.data : [])];
+        const review = R.reviewProspectsWrite(Array.isArray(before) ? before : [], pr.data, { isMaster, stages: Array.isArray(stages) ? stages : [], deletedIds });
         pr.data = review.prospects;
         rejected = review.rejected;
       }

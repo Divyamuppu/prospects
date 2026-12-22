@@ -17,6 +17,10 @@
     { key: 'p100', pct: 100, label: '100%', name: 'Contracted', need: 'The contract is signed.' }
   ];
   var PROB_KEYS = PROBS.map(function (x) { return x.key; });
+  // Bump when the saved deal format or the rules change: the server refuses saves from older pages.
+  var BOARD_VERSION = 3;
+  // More stage changes than this in one save (without Master) is treated as a broken page, not a person.
+  var MAX_STAGE_CHANGES_PER_SAVE = 10;
   var LIMITS = { brand: 200, shortText: 200, text: 2000, note: 1000, competitors: 30, competitorName: 120, competitorNotes: 500, history: 500 };
 
   function str(v) { return v == null ? '' : String(v).trim(); }
@@ -202,17 +206,31 @@
    */
   function reviewProspectsWrite(before, after, ctx) {
     ctx = ctx || {};
-    var byId = {};
-    (Array.isArray(before) ? before : []).forEach(function (p) { if (p && p.id) byId[p.id] = p; });
-    var out = [], rejected = [];
+    var byId = {}, order = [];
+    (Array.isArray(before) ? before : []).forEach(function (p) { if (p && p.id != null) { byId[p.id] = p; order.push(p.id); } });
+    var deleted = {};
+    (Array.isArray(ctx.deletedIds) ? ctx.deletedIds : []).forEach(function (id) { deleted[id] = true; });
+    var out = [], rejected = [], seen = {}, stageMoves = [];
     (Array.isArray(after) ? after : []).forEach(function (a) {
-      if (!a || typeof a !== 'object' || !a.id) return;
+      if (!a || typeof a !== 'object' || a.id == null) return;
+      if (seen[a.id]) return;
+      seen[a.id] = true;
       var b = byId[a.id];
       if (b && sameJSON(a, b)) { out.push(a); return; }
       var err = reviewOne(b, a, ctx);
-      if (err) { rejected.push({ id: a.id, brand: str(a.brand), error: err }); if (b) out.push(b); }
-      else out.push(a);
+      if (err) { rejected.push({ id: a.id, brand: str(a.brand), error: err }); if (b) out.push(b); return; }
+      if (b && str(fromPipelineShape(b).stage) !== str(a.stage)) stageMoves.push({ idx: out.length, b: b, a: a });
+      out.push(a);
     });
+    // A page that moves many deals at once is out of date or broken: keep the stored stages.
+    if (!ctx.isMaster && stageMoves.length > MAX_STAGE_CHANGES_PER_SAVE) {
+      stageMoves.forEach(function (m) {
+        out[m.idx] = m.b;
+        rejected.push({ id: m.a.id, brand: str(m.a.brand), error: 'Too many deals changed stage in one save (' + stageMoves.length + '). Reload the page and try again.' });
+      });
+    }
+    // A deal missing from the save is kept unless it was deliberately deleted.
+    order.forEach(function (id) { if (!seen[id] && !deleted[id]) out.push(byId[id]); });
     return { prospects: out, rejected: rejected };
   }
   function reviewOne(b, a, ctx) {
@@ -251,6 +269,7 @@
   }
 
   root.AtomRules = {
+    BOARD_VERSION: BOARD_VERSION, MAX_STAGE_CHANGES_PER_SAVE: MAX_STAGE_CHANGES_PER_SAVE,
     PROBS: PROBS, PROB_KEYS: PROB_KEYS, REQUIREMENTS: REQUIREMENTS, LIMITS: LIMITS,
     probInfo: probInfo, probOf: probOf, probLabel: probLabel, pct: pct, isQualified: isQualified,
     isWonStage: isWonStage, isLostStage: isLostStage, isParkedStage: isParkedStage, isEntryStage: isEntryStage,
