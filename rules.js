@@ -2,8 +2,11 @@
  * Work in Prospects — deal rules shared by the page (<script src="./rules.js">) and the server (board.mjs).
  *   1. Qualification: a prospect is Qualified once it has an intent call date and a Brief link.
  *      Only Qualified prospects can leave the entry stage (New) for an active stage.
- *   2. Probability lives inside each prospect: 10% → 50% → 75% → 90% → 100%, each step with its own requirements.
+ *   2. Probability lives inside each prospect and is worked out from what is filled in (never set by hand):
+ *      10% intent call + Brief → 50% engagement + differentiator → 75% competitors → 90% decision, script, budget,
+ *      confirmation → 100% signed Contract. Each level needs every level below it.
  *   3. The Won stage needs 100%.
+ *   4. Only the people assigned to a deal, its creator or Master can change it; anyone signed in can post updates.
  * Exposes globalThis.AtomRules.
  */
 (function (root) {
@@ -18,15 +21,16 @@
   ];
   var PROB_KEYS = PROBS.map(function (x) { return x.key; });
   // Bump when the saved deal format or the rules change: the server refuses saves from older pages.
-  var BOARD_VERSION = 3;
+  var BOARD_VERSION = 4;
   // More stage changes than this in one save (without Master) is treated as a broken page, not a person.
   var MAX_STAGE_CHANGES_PER_SAVE = 10;
   var LIMITS = { brand: 200, shortText: 200, text: 2000, note: 1000, competitors: 30, competitorName: 120, competitorNotes: 500, history: 500 };
 
   function str(v) { return v == null ? '' : String(v).trim(); }
   function probInfo(key) { for (var i = 0; i < PROBS.length; i++) if (PROBS[i].key === key) return PROBS[i]; return null; }
-  function isQualified(p) { return !!p && p.qualification === 'qualified'; }
-  function probOf(p) { return isQualified(p) && probInfo(p.probability) ? p.probability : null; }
+  // Qualification and probability are always read from the evidence (see derivedProbability), never from a stored flag.
+  function isQualified(p) { return !!derivedProbability(p); }
+  function probOf(p) { return derivedProbability(p); }
   function probIndex(key) { return key ? PROB_KEYS.indexOf(key) + 1 : 0; }   // 0 = none (unqualified)
   function probLabel(key) { var x = probInfo(key); return x ? x.label : 'Unqualified'; }
   function pct(p) { var x = probInfo(probOf(p)); return x ? x.pct : 0; }
@@ -94,6 +98,28 @@
     ]
   };
 
+  /** The probability p has earned from what is filled in: the highest level whose requirements, and every level's below it, are met. */
+  function derivedProbability(p) {
+    var best = null;
+    for (var i = 0; i < PROB_KEYS.length; i++) {
+      var ok = REQUIREMENTS[PROB_KEYS[i]].every(function (r) { return !!r.test(p || {}); });
+      if (!ok) break;
+      best = PROB_KEYS[i];
+    }
+    return best;
+  }
+  /** Copy of p with qualification / probability / qualifiedAt matching its evidence. */
+  function withDerived(p, now) {
+    var out = {};
+    for (var k in p) if (Object.prototype.hasOwnProperty.call(p, k)) out[k] = p[k];
+    var d = derivedProbability(p);
+    out.probability = d;
+    out.qualification = d ? 'qualified' : 'unqualified';
+    out.qualifiedAt = d ? (p.qualification === 'qualified' && p.qualifiedAt ? p.qualifiedAt : (now || Date.now())) : null;
+    out.probHistory = Array.isArray(p.probHistory) ? p.probHistory : [];
+    return out;
+  }
+
   /**
    * Can p's probability move to target ('none' = unqualified, or 'p10'…'p100')?
    * Forward: every step passed through must meet its requirements (qualifying = reaching 10%).
@@ -119,11 +145,11 @@
     return res;
   }
   function nextProbStep(p) {
-    var i = probIndex(probOf(p));
+    var i = probIndex(derivedProbability(p));
     if (i >= PROB_KEYS.length) return null;
     var target = PROB_KEYS[i];
-    var r = canSetProbability(p, target);
-    return { target: target, label: probLabel(target), checks: r.checks, ok: r.ok };
+    var checks = REQUIREMENTS[target].map(function (r) { return { id: r.id, label: r.label, stage: target, ok: !!r.test(p || {}) }; });
+    return { target: target, label: probLabel(target), checks: checks, ok: checks.every(function (c) { return c.ok; }) };
   }
 
   /** Can p move to board stage `to`? → { ok, reasons:[{id,label}], needsQualify, needs100 } */
@@ -133,6 +159,29 @@
     if (!isQualified(p)) { res.ok = false; res.needsQualify = true; res.reasons.push({ id: 'qualified', label: 'The prospect must be Qualified (intent call date + Brief link) to leave ' + (stages && stages[0] ? stages[0] : 'New') }); }
     if (isWonStage(to) && probOf(p) !== 'p100') { res.ok = false; res.needs100 = true; res.reasons.push({ id: 'p100', label: 'Probability must be 100% (signed Contract) to mark it Won' }); }
     return res;
+  }
+
+  // ---------- People and permissions ----------
+  function sameName(a, b) { return str(a && typeof a === 'object' ? a.name : a).toLowerCase() === str(b && typeof b === 'object' ? b.name : b).toLowerCase(); }
+  function splitNames(v) {
+    if (Array.isArray(v)) v = v.join(', ');
+    return str(v).split(/\s*(?:,|&|\+|\/|\band\b)\s*/i).map(function (x) { return x.trim(); }).filter(Boolean);
+  }
+  /** Names on a deal's assignee field, matched against the team list the same way the page does. */
+  function assigneeNames(assignee, people) {
+    var team = (people || []).map(function (x) { return str(x && typeof x === 'object' ? x.name : x); }).filter(Boolean);
+    var out = [];
+    splitNames(assignee).forEach(function (x) {
+      var parts = /\s/.test(x) && !team.some(function (t) { return sameName(t, x); }) ? x.split(/\s+/) : [x];
+      parts.forEach(function (y) { var t = team.filter(function (n) { return sameName(n, y); })[0]; out.push(t || y); });
+    });
+    return out;
+  }
+  function canEditDeal(p, user, people) {
+    if (!p) return true;
+    if (!str(p.assignee) && !str(p.createdBy)) return true;
+    if (sameName(p.createdBy, user)) return true;
+    return assigneeNames(p.assignee, people).some(function (n) { return sameName(n, user); });
   }
 
   // ---------- Validation (both layers) ----------
@@ -204,6 +253,75 @@
    * Server-side review of a write to the 'prospects' row.
    * ctx: { isMaster, stages }. Rejected records keep their stored version, so one bad record never blocks the rest.
    */
+  // Fields a non-editor's save may differ in: updates (checked separately), and fields the server works out itself.
+  var EDIT_FREE_KEYS = { updates: 1, lastUpdateLabel: 1, _u: 1, probability: 1, qualification: 1, qualifiedAt: 1, probHistory: 1 };
+  function updateKey(u) { return JSON.stringify(u == null ? null : u); }
+  /** Updates others wrote must survive a save; new ones must be written by the person saving (or by the system). */
+  function checkUpdates(b, a, user) {
+    var before = Array.isArray(b && b.updates) ? b.updates : [];
+    var after = Array.isArray(a.updates) ? a.updates : [];
+    var count = {};
+    after.forEach(function (u) { var k = updateKey(u); count[k] = (count[k] || 0) + 1; });
+    var old = {};
+    for (var i = 0; i < before.length; i++) {
+      var u = before[i], k = updateKey(u);
+      old[k] = (old[k] || 0) + 1;
+      if (u && !u.system && !sameName(u.author, user)) {
+        if (!count[k]) return 'Only the person who wrote an update can change or remove it.';
+        count[k]--;
+      }
+    }
+    for (var j = 0; j < after.length; j++) {
+      var v = after[j], key = updateKey(v);
+      if (old[key]) { old[key]--; continue; }
+      if (!v || typeof v.text !== 'string' || v.text.length > LIMITS.text) return 'An update is missing its text or is too long.';
+      if (!v.system && !sameName(v.author, user)) return 'Updates must be posted under your own name.';
+    }
+    return null;
+  }
+  // Missing, null, '', [] and false all mean "nothing here": the page fills such defaults in when it loads a deal.
+  function isBlank(v) { return v == null || v === '' || v === false || (Array.isArray(v) && v.length === 0); }
+  function sameValue(x, y) { return (isBlank(x) && isBlank(y)) || sameJSON(x, y); }
+  function sameRecord(a, b, skip) {
+    var keys = {};
+    for (var k in a) if (Object.prototype.hasOwnProperty.call(a, k)) keys[k] = 1;
+    for (var k2 in b) if (Object.prototype.hasOwnProperty.call(b, k2)) keys[k2] = 1;
+    for (var key in keys) { if (key === '_u' || (skip && skip[key])) continue; if (!sameValue(a[key], b[key])) return false; }
+    return true;
+  }
+  function onlyUpdatesChanged(b, a) { return sameRecord(a, b, EDIT_FREE_KEYS); }
+  /**
+   * Make a saved record match the rules: probability and qualification come from the evidence, and a change of
+   * probability is recorded once in its history under the person saving.
+   */
+  function normalizeForSave(a, base, ctx) {
+    var now = ctx.now || Date.now();
+    var out = withDerived(a, now);
+    var baseProb = base ? (derivedOrStored(base) || 'none') : 'none';
+    var nextProb = out.probability || 'none';
+    var baseLen = base && Array.isArray(base.probHistory) ? base.probHistory.length : 0;
+    var kept = (base && Array.isArray(base.probHistory) ? base.probHistory : []).slice(0, baseLen);
+    var added = out.probHistory.slice(baseLen).filter(function (h) { return h && typeof h.to === 'string' && typeof h.at === 'number'; });
+    if (baseProb === nextProb) added = [];
+    else {
+      var last = added.length ? added[added.length - 1] : null;
+      if (!last || last.to !== nextProb) added = [{ from: baseProb, to: nextProb, by: ctx.user || '', at: now, auto: true }];
+      else added = [{ from: baseProb, to: nextProb, by: ctx.user || last.by || '', at: last.at, auto: true }];
+    }
+    out.probHistory = kept.concat(added).slice(-LIMITS.history);
+    if (!base && ctx.user) out.createdBy = ctx.user;
+    // When the server changed what the page sent, mark it newest so every page takes the server's version.
+    var touched = ['probability', 'qualification', 'qualifiedAt', 'probHistory', 'createdBy'].some(function (k) { return !sameJSON(out[k], a[k]); });
+    if (touched) out._u = Math.max(Number(a._u) || 0, now);
+    return out;
+  }
+  function derivedOrStored(p) { var x = fromPipelineShape(p); return probOf(x); }
+
+  /**
+   * Server-side review of a write to the 'prospects' row.
+   * ctx: { user, isMaster, stages, people, deletedIds, now }.
+   * Rejected records keep their stored version, so one bad record never blocks the rest.
+   */
   function reviewProspectsWrite(before, after, ctx) {
     ctx = ctx || {};
     var byId = {}, order = [];
@@ -211,15 +329,19 @@
     var deleted = {};
     (Array.isArray(ctx.deletedIds) ? ctx.deletedIds : []).forEach(function (id) { deleted[id] = true; });
     var out = [], rejected = [], seen = {}, stageMoves = [];
-    (Array.isArray(after) ? after : []).forEach(function (a) {
-      if (!a || typeof a !== 'object' || a.id == null) return;
-      if (seen[a.id]) return;
-      seen[a.id] = true;
-      var b = byId[a.id];
-      if (b && sameJSON(a, b)) { out.push(a); return; }
-      var err = reviewOne(b, a, ctx);
+    (Array.isArray(after) ? after : []).forEach(function (raw) {
+      if (!raw || typeof raw !== 'object' || raw.id == null) return;
+      if (seen[raw.id]) return;
+      seen[raw.id] = true;
+      var b = byId[raw.id];
+      if (b && (sameJSON(raw, b) || sameRecord(raw, b))) { out.push(b); return; }
+      if (isPipelineShaped(raw)) { rejected.push({ id: raw.id, brand: str(raw.brand), error: 'This browser is running an old version of the board. Reload the page.' }); if (b) out.push(b); return; }
+      var base = b ? fromPipelineShape(b) : null;
+      var a = normalizeForSave(raw, base, ctx);
+      if (base && sameJSON(a, b)) { out.push(b); return; }
+      var err = reviewOne(base, a, ctx);
       if (err) { rejected.push({ id: a.id, brand: str(a.brand), error: err }); if (b) out.push(b); return; }
-      if (b && str(fromPipelineShape(b).stage) !== str(a.stage)) stageMoves.push({ idx: out.length, b: b, a: a });
+      if (base && str(base.stage) !== str(a.stage)) stageMoves.push({ idx: out.length, b: b, a: a });
       out.push(a);
     });
     // A page that moves many deals at once is out of date or broken: keep the stored stages.
@@ -233,34 +355,18 @@
     order.forEach(function (id) { if (!seen[id] && !deleted[id]) out.push(byId[id]); });
     return { prospects: out, rejected: rejected };
   }
-  function reviewOne(b, a, ctx) {
-    if (isPipelineShaped(a)) return b && isPipelineShaped(b) ? null : 'This browser is running an old version of the board. Reload the page.';
+  function reviewOne(base, a, ctx) {
     var errs = validateProspect(a);
     if (errs.length) return 'Invalid: ' + errs.slice(0, 3).join('; ');
-    var base = b ? fromPipelineShape(b) : null;
     if (!base) {
-      if (isQualified(a)) return 'New prospects start as Unqualified.';
       if (!isEntryStage(a.stage, ctx.stages) && !isLostStage(a.stage) && !isParkedStage(a.stage)) return 'New prospects start in ' + ((ctx.stages && ctx.stages[0]) || 'New') + '.';
       return null;
     }
-    // Probability / qualification change
-    var fromP = probOf(base) || 'none', toP = probOf(a) || 'none';
-    if (fromP !== toP) {
-      var bh = Array.isArray(base.probHistory) ? base.probHistory.length : 0;
-      var ah = Array.isArray(a.probHistory) ? a.probHistory : [];
-      var h = ah.length > bh ? ah[ah.length - 1] : null;
-      if (!h || h.to !== toP) return 'Probability changes must be recorded in the history.';
-      var probe = {};
-      for (var k in a) if (Object.prototype.hasOwnProperty.call(a, k)) probe[k] = a[k];
-      probe.qualification = base.qualification; probe.probability = base.probability;
-      var r = canSetProbability(probe, toP);
-      if (r.backward) { if (!str(h.note)) return 'Moving probability back needs a one-line note.'; }
-      else if (!r.ok) {
-        if (!(h.override && str(h.overrideReason))) return 'Requirements not met for ' + probLabel(toP) + ': ' + r.missing.map(function (m) { return m.label; }).join(', ') + '.';
-        if (!ctx.isMaster) return 'Only Master access can override a requirement.';
-      }
+    if (!ctx.isMaster) {
+      var upd = checkUpdates(base, a, ctx.user);
+      if (upd) return upd;
+      if (!canEditDeal(base, ctx.user, ctx.people) && !onlyUpdatesChanged(base, a)) return 'Only the people assigned to ' + str(base.brand) + ', its creator or Master can change it. You can still post updates.';
     }
-    // Stage change
     if (str(base.stage) !== str(a.stage)) {
       var s = canMoveStage(a, a.stage, ctx.stages);
       if (!s.ok) return s.reasons.map(function (x) { return x.label; }).join('. ') + '.';
@@ -276,6 +382,8 @@
     hasDoc: hasDoc, firstDoc: firstDoc, namedCompetitors: namedCompetitors,
     parseINR: parseINR, formatINR: formatINR, dealValue: dealValue, weightedValue: weightedValue,
     canSetProbability: canSetProbability, nextProbStep: nextProbStep, canMoveStage: canMoveStage,
+    derivedProbability: derivedProbability, withDerived: withDerived,
+    sameName: sameName, splitNames: splitNames, assigneeNames: assigneeNames, canEditDeal: canEditDeal,
     validateProspect: validateProspect, isPipelineShaped: isPipelineShaped, fromPipelineShape: fromPipelineShape,
     reviewProspectsWrite: reviewProspectsWrite
   };

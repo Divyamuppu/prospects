@@ -1,6 +1,6 @@
 import '../../rules.js';
 import { sql, json } from './_db.mjs';
-import { checkMaster } from './_auth.mjs';
+import { requireSession } from './_auth.mjs';
 
 const R = globalThis.AtomRules;
 const MAX_BODY = 8 * 1024 * 1024;
@@ -13,8 +13,9 @@ export default async (req) => {
   if (req.method !== 'POST') return json({ error: 'method_not_allowed' }, 405);
   try {
     if (Number(req.headers.get('content-length') || 0) > MAX_BODY) return json({ error: 'The backup file is too large.' }, 413);
-    const auth = await checkMaster(req, req.headers.get('x-master-pin') || '');
-    if (!auth.ok) return json({ error: auth.status === 401 ? 'Master access is required to restore.' : auth.error }, auth.status);
+    const auth = await requireSession(req);
+    if (auth.response) return auth.response;
+    if (!auth.session.isMaster) return json({ error: 'Master access is required to restore.' }, 403);
     let body;
     try { body = await req.json(); } catch (e) { return json({ error: 'The backup is not valid JSON.' }, 400); }
     const src = body && typeof body.data === 'object' && body.data ? body.data : null;

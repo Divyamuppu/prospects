@@ -1,5 +1,8 @@
 import { getStore } from '@netlify/blobs';
+import { requireSession } from './_auth.mjs';
 export default async (req) => {
+  const auth = await requireSession(req);
+  if (auth.response) return auth.response;
   const path = new URL(req.url).searchParams.get('path') || '';
   const r = await getStore('atom-docs').getWithMetadata(path, { type: 'arrayBuffer' });
   if (!r) return new Response('Not found', { status: 404 });

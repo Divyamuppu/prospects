@@ -13,3 +13,9 @@
    npx netlify-cli link        # pick workinprospects1
    npx netlify-cli deploy --prod
 5. Everyone: reload, then click "Sign in with Gmail" once more (tokens lived in Supabase).
+
+## Claude plug-in and Fill by voice
+- Each person: board → **Use in Claude** → add `https://<site>/mcp` in Claude as a custom connector, sign in with name + PIN.
+- Endpoints: `/mcp` (MCP, Streamable HTTP), `/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server`, `/oauth/*`.
+- Claude acts as that person with the board's rules. Master's Reset PIN disconnects their Claude. No new env vars.
+- Fill by voice (Pipeline tab) uses the phone's own speech-to-text; where a browser has none, it falls back to typing / keyboard dictation.

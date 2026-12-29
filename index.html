@@ -612,13 +612,62 @@
   .pl-block:first-child{border-top:none;padding-top:4px;}
   .pl-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
   .pl-meta{font-size:12.5px;color:#4b4f5a;}
+  .voice-cta{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;border:1px solid #c9d2ff;background:#eef1ff;color:#1a36c4;border-radius:12px;padding:10px 14px;font:700 14px Montserrat,sans-serif;cursor:pointer;text-align:left;}
+  .voice-cta:hover{background:#e3e8ff;} .voice-cta-n{margin-left:auto;font-weight:600;font-size:12px;color:#3d4fa8;}
+  .vf-scrim{align-items:center;justify-content:center;z-index:70;}
+  .vf{width:min(420px,100%);height:min(844px,94vh);background:#f3f4f8;border-radius:20px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 24px 64px rgba(20,22,28,0.3);font-family:Montserrat,sans-serif;color:#14161c;}
+  @media (max-width:600px){ .vf{width:100%;height:100%;border-radius:0;} }
+  .vf-top{background:#0f1330;color:#fff;padding:14px 20px 18px;display:flex;flex-direction:column;gap:12px;padding-top:max(14px, env(safe-area-inset-top));}
+  .vf-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
+  .vf-back{display:flex;align-items:center;gap:6px;background:none;border:none;color:#fff;font:600 14px Montserrat,sans-serif;min-height:44px;padding:0;cursor:pointer;max-width:70%;}
+  .vf-back span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .vf-prob{background:rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700;}
+  .vf-title{font-family:'League Spartan',sans-serif;font-size:26px;font-weight:700;line-height:1.1;}
+  .vf-progress{display:flex;flex-direction:column;gap:8px;} .vf-progress-row{display:flex;justify-content:space-between;font-size:12px;color:#c9cdf0;font-weight:600;}
+  .vf-bar{height:6px;background:rgba(255,255,255,.16);border-radius:999px;overflow:hidden;} .vf-bar-fill{height:6px;background:#7d93ff;border-radius:999px;transition:width .25s;}
+  .vf-change{background:rgba(255,255,255,.1);border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;font-size:14px;} .vf-change span{color:#c9cdf0;}
+  .vf-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px;padding-bottom:max(18px, env(safe-area-inset-bottom));}
+  .vf-qbox{display:flex;flex-direction:column;gap:6px;} .vf-q{margin:0;font-family:'League Spartan',sans-serif;font-size:23px;line-height:1.2;font-weight:700;} .vf-hint{margin:0;font-size:13px;color:#5c6170;line-height:1.45;}
+  .vf-idle{background:#fff;border:1px dashed #c4c8d4;border-radius:16px;padding:16px 18px;min-height:88px;font-size:14px;color:#5c6170;display:flex;flex-direction:column;justify-content:center;gap:8px;}
+  .vf-link{align-self:flex-start;background:none;border:none;padding:4px 0;color:#2547f4;font:600 13px Montserrat,sans-serif;cursor:pointer;text-decoration:underline;}
+  .vf-listen{background:#fff;border:2px solid #2547f4;border-radius:16px;padding:14px 18px;min-height:88px;display:flex;flex-direction:column;gap:8px;}
+  .vf-heard{font-size:17px;line-height:1.4;} .vf-caret{color:#9aa0b0;}
+  .vf-kick{font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#5c6170;}
+  .vf-review{background:#fff;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 6px 20px rgba(17,20,45,.08);}
+  .vf-said{display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.45;color:#3d414b;}
+  .vf-input{font:600 16px Montserrat,sans-serif;color:#14161c;border:1px solid #d3d6e0;border-radius:10px;padding:12px;min-height:46px;width:100%;box-sizing:border-box;resize:vertical;}
+  .vf-input:focus{outline:2px solid #2547f4;outline-offset:1px;}
+  .vf-yn{display:flex;gap:10px;} .vf-ynb{flex:1;min-height:48px;border-radius:12px;border:1px solid #d3d6e0;font:700 15px Montserrat,sans-serif;cursor:pointer;}
+  .vf-small{font-size:12px;color:#5c6170;}
+  .vf-mic-area{flex:1;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;}
+  .vf-mic-wrap{position:relative;width:96px;height:96px;display:flex;align-items:center;justify-content:center;}
+  .vf-mic{position:relative;width:96px;height:96px;border-radius:50%;border:none;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 10px 24px rgba(37,71,244,.35);}
+  .vf-ring{position:absolute;inset:0;border-radius:50%;background:#2547f4;animation:vfpulse 1.2s ease-out infinite;}
+  @keyframes vfpulse{from{transform:scale(1);opacity:.55}to{transform:scale(1.55);opacity:0}}
+  @media (prefers-reduced-motion: reduce){ .vf-ring{animation:none;opacity:.35;} }
+  .vf-caption{font-size:13px;font-weight:600;color:#3d414b;}
+  .vf-actions{display:flex;gap:10px;} .vf-skip{flex:1;min-height:48px;border-radius:12px;border:1px solid #d3d6e0;background:#fff;font:600 15px Montserrat,sans-serif;color:#14161c;cursor:pointer;}
+  .vf-save{flex:2;min-height:48px;border-radius:12px;border:none;font:700 15px Montserrat,sans-serif;color:#fff;cursor:pointer;} .vf-save:disabled{cursor:default;}
+  .vf-done-btn{flex:none;width:100%;} .vf-primary{background:#2547f4;}
+  .vf-foot{margin:0;text-align:center;font-size:12px;color:#5c6170;}
+  .vf-list{background:#fff;border-radius:16px;padding:4px 16px;display:flex;flex-direction:column;}
+  .vf-li{display:flex;justify-content:space-between;gap:12px;padding:12px 0;border-bottom:1px solid #eef0f4;font-size:14px;} .vf-li:last-child{border-bottom:none;} .vf-li span{color:#5c6170;} .vf-li b{font-weight:600;text-align:right;}
+  .vf-next{background:#eef1ff;border:1px solid #c9d2ff;border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;font-size:13px;line-height:1.45;color:#3d414b;} .vf-next b{color:#14161c;}
+  .cl-intro{margin:0 0 14px;font-size:14px;line-height:1.5;color:#3d414b;}
+  .cl-steps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px;} .cl-steps li{display:flex;gap:12px;align-items:flex-start;font-size:14px;line-height:1.45;}
+  .cl-n{width:26px;height:26px;border-radius:50%;background:#2547f4;color:#fff;font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none;margin-top:-2px;}
+  .cl-url{margin:10px 0 12px 38px;background:#fff;border:1px solid #d3d6e0;border-radius:12px;padding:6px 6px 6px 12px;display:flex;align-items:center;gap:8px;}
+  .cl-url code{flex:1;min-width:0;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cl-copy{flex:none;width:40px;height:40px;border:1px solid #d3d6e0;background:#fff;border-radius:8px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#14161c;}
+  .cl-try{margin-top:16px;background:#f3f4f8;border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;font-size:14px;line-height:1.45;}
+  .cl-small{margin:14px 0 0;font-size:12px;color:#5c6170;line-height:1.5;}
   .pl-big{font-family:'League Spartan',sans-serif;font-weight:700;font-size:20px;color:#14161c;}
   .q-badge{font-family:'League Spartan',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;padding:5px 10px;border-radius:999px;}
   .ladder{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;}
-  .rung{border:1px solid #d3d6e0;border-radius:8px;padding:8px 4px;background:#fff;color:#14161c;text-align:center;display:flex;flex-direction:column;gap:2px;cursor:pointer;font-family:'Montserrat',sans-serif;}
+  .rung{border:1px solid #d3d6e0;border-radius:8px;padding:8px 4px;background:#fff;color:#14161c;text-align:center;display:flex;flex-direction:column;gap:2px;cursor:default;font-family:'Montserrat',sans-serif;}
   .rung > .rung-pct{font-family:'League Spartan',sans-serif;font-size:17px;font-weight:700;line-height:1.1;}
   .rung > .rung-name{font-size:11px;color:#4b4f5a;line-height:1.25;}
-  .rung[aria-pressed="true"] > .rung-name{color:rgba(255,255,255,0.88);}
+  .rung[aria-current="step"] > .rung-name{color:rgba(255,255,255,0.88);}
   .rung:disabled{cursor:default;}
   .rung:focus-visible,.filter-chip:focus-visible,.th-sort:focus-visible{outline:2px solid #2547f4;outline-offset:2px;}
   .checklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;}
@@ -648,6 +697,63 @@
   .db-banner .btn-ghost { flex-shrink: 0; }
   .db-banner-title { font-weight: 700; }
   .db-hidden { display: none !important; }
+  /* ---- File attachments ---- */
+  .doc-actions { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .attach-btn { position: relative; display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border: 1px solid #c9d2ff; border-radius: 10px; background: #eef1ff; color: #1a36c4; font: 700 13px 'Montserrat', sans-serif; cursor: pointer; }
+  .attach-btn:hover { background: #e3e8ff; }
+  .attach-btn:focus-within { outline: 2px solid #2547f4; outline-offset: 2px; }
+  .attach-off { opacity: .55; cursor: default; }
+  .sr-file { position: absolute; inset: 0; opacity: 0; width: 100%; cursor: pointer; }
+  .up-row { display: grid; gap: 6px; padding: 10px 12px; border-radius: 10px; background: #f5f6fa; }
+  .up-row-err { background: #fdecee; color: #7a1f2e; }
+  .up-row-done { background: #e3f3ea; color: #1b6b45; }
+  .up-top { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; }
+  .up-name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+  .up-pct { white-space: nowrap; }
+  .up-bar { height: 6px; border-radius: 999px; background: rgba(37, 71, 244, .15); overflow: hidden; }
+  .up-bar i { display: block; height: 100%; background: #2547f4; border-radius: 999px; transition: width .2s; }
+  .up-row-err .up-bar, .up-row-done .up-bar { display: none; }
+  .up-cancel { justify-self: start; padding: 2px 0; }
+  @media (prefers-reduced-motion: reduce) { .up-bar i { transition: none; } }
+  @media (max-width: 700px) { .doc-actions { grid-template-columns: 1fr; } }
+  /* ---- Sign-in ---- */
+  .auth-screen { position: fixed; inset: 0; z-index: 1000; background: #f3f4f8; display: flex; align-items: center; justify-content: center; padding: 24px; overflow-y: auto; }
+  .auth-card { width: min(400px, 100%); background: #fff; border-radius: 20px; box-shadow: 0 20px 60px rgba(17, 20, 45, .12); padding: 32px 28px; display: grid; gap: 14px; }
+  .auth-logo { height: 34px; width: auto; justify-self: start; }
+  .auth-eyebrow { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: #8a8e99; font-weight: 600; }
+  .auth-title { font-family: 'League Spartan', sans-serif; font-size: 26px; margin: 4px 0 0; color: #14161c; }
+  .auth-btn { width: 100%; padding: 12px 16px; font-size: 15px; }
+  .auth-card .field { margin: 0; }
+  .me-chip { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 12px; color: #8a8e99; font-weight: 500; }
+  .me-name { color: #14161c; font-weight: 700; max-width: 160px; overflow: hidden; text-overflow: ellipsis; }
+  .me-link { border: none; background: none; padding: 4px 2px; font: inherit; font-weight: 600; color: #2547f4; cursor: pointer; }
+  .me-link:hover { text-decoration: underline; }
+  .m-me { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; }
+  @media (max-width: 1100px) { .me-label { display: none; } }
+  /* ---- Team PINs ---- */
+  .team-item { display: grid; gap: 4px; padding: 6px 0; border-bottom: 1px solid #f0f1f5; }
+  .team-pin { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12px; padding: 0 2px; }
+  .pin-status { color: #6b7080; }
+  .pin-ok { color: #1b6b45; } .pin-wait { color: #8a5a00; } .pin-locked { color: #b42335; font-weight: 600; } .pin-none { color: #8a8e99; }
+  .mini-btn { border: 1px solid #d5d8e2; background: #fff; border-radius: 8px; padding: 5px 10px; font: 600 12px 'Montserrat', sans-serif; color: #14161c; cursor: pointer; white-space: nowrap; }
+  .mini-btn:disabled { opacity: .5; cursor: default; }
+  .code-box { display: grid; gap: 6px; padding: 14px 16px; border-radius: 12px; background: #eef1ff; border: 1px solid #c9d2ff; margin: 0 0 12px; }
+  .code-for { font-weight: 600; font-size: 13px; }
+  .code-value { font-family: 'League Spartan', sans-serif; font-size: 32px; letter-spacing: .2em; color: #14161c; }
+  .code-actions { display: flex; gap: 10px; align-items: center; }
+  /* ---- To-dos ---- */
+  .todo-add { display: grid; grid-template-columns: minmax(0, 1fr) 9.5em auto; gap: 8px; margin: 4px 0 6px; }
+  .todo-list { list-style: none; margin: 0; padding: 0; display: grid; }
+  .todo-item { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid #f0f1f5; }
+  .todo-check { display: flex; align-items: flex-start; gap: 10px; cursor: pointer; min-width: 0; }
+  .todo-check input { width: 18px; height: 18px; margin: 1px 0 0; flex: none; accent-color: #2547f4; cursor: pointer; }
+  .todo-label { font-size: 14px; line-height: 1.4; overflow-wrap: anywhere; }
+  .todo-is-done .todo-label { text-decoration: line-through; color: #8a8e99; }
+  .todo-due { font-size: 12px; color: #6b7080; white-space: nowrap; }
+  .todo-due-soon { font-size: 12px; color: #8a5a00; font-weight: 600; white-space: nowrap; }
+  .todo-due-late { font-size: 12px; color: #b42335; font-weight: 600; white-space: nowrap; }
+  .todo-done-head { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; }
+  @media (max-width: 700px) { .todo-add { grid-template-columns: minmax(0, 1fr) auto; } .todo-add .todo-text { grid-column: 1 / -1; } .todo-item { min-height: 44px; } .me-chip { display: none; } }
   .bk { display: grid; gap: 18px; }
   .bk-block { display: grid; gap: 8px; justify-items: start; padding: 16px; border: 1px solid #e6e8ef; border-radius: 14px; }
   .bk-block .drawer-sub { margin: 0; }
@@ -688,7 +794,7 @@
   .home-when{font-family:'League Spartan',sans-serif;font-size:12.5px;font-weight:700;flex:0 0 74px;color:#14161c;}
   .home-when.late{color:#b42318;}
   .home-when.soon{color:#b45309;}
-  .home-stage{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.2em minmax(0,5.5em);align-items:center;gap:10px;width:100%;border:none;background:transparent;padding:7px 6px;margin:0 -6px;width:calc(100% + 12px);border-radius:8px;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:13px;color:#14161c;text-align:left;}
+  .home-stage{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 2.2em;align-items:center;gap:10px;width:100%;border:none;background:transparent;padding:7px 6px;margin:0 -6px;width:calc(100% + 12px);border-radius:8px;cursor:pointer;font-family:'Montserrat',sans-serif;font-size:13px;color:#14161c;text-align:left;}
   .home-stage:hover{background:#f5f6fa;}
   .home-stage-name{display:flex;align-items:center;gap:8px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;}
   .home-stage-name i{width:9px;height:9px;border-radius:50%;flex:0 0 9px;}
@@ -753,7 +859,7 @@
           </div>
         </sc-if>
       </div>
-      <div class="viewer-field">Posting as <input class="viewer-input" value="{{viewerName}}" onChange="{{setViewerName}}" onBlur="{{registerViewer}}"></div>
+      <div class="me-chip"><span class="me-label">Signed in as</span><span class="me-name">{{viewerName}}</span><button class="me-link" onClick="{{openClaude}}">Use in Claude</button><button class="me-link" onClick="{{openMyPin}}">My PIN</button><button class="me-link" onClick="{{signOut}}">Sign out</button></div>
       <button class="btn-primary" style="background:{{accent}}" onClick="{{openAdd}}">+ Add prospect</button>
     </div>
   </div>
@@ -858,6 +964,41 @@
       </div>
       <div class="home-grid">
         <div class="home-col">
+          <section class="home-card" aria-labelledby="h-todo">
+            <div class="home-card-head"><h2 id="h-todo">My to-dos</h2><span class="home-count">{{todo.openCount}}</span></div>
+            <div class="todo-add">
+              <input class="field-input todo-text" placeholder="Add a to-do…" maxLength="300" value="{{todoDraft.text}}" onChange="{{setTodoText}}" onKeyDown="{{todoKey}}" aria-label="New to-do">
+              <input class="field-input todo-date" type="date" value="{{todoDraft.due}}" onChange="{{setTodoDue}}" aria-label="Due date (optional)">
+              <button class="post-btn" style="background:{{accent}}" onClick="{{addTodo}}" disabled="{{todo.adding}}">{{todo.addLabel}}</button>
+            </div>
+            <sc-if value="{{todo.hasError}}" hint-placeholder-val="{{false}}"><div class="err" style="margin:6px 0 0;">{{todo.error}}</div></sc-if>
+            <sc-if value="{{todo.loading}}" hint-placeholder-val="{{false}}"><div class="home-empty">Loading your list…</div></sc-if>
+            <ul class="todo-list">
+              <sc-for list="{{todo.open}}" as="t" hint-placeholder-count="3">
+                <li class="todo-item">
+                  <label class="todo-check"><input type="checkbox" checked="{{t.done}}" onChange="{{t.toggle}}"><span class="todo-label">{{t.text}}</span></label>
+                  <span class="{{t.dueCls}}">{{t.dueLabel}}</span>
+                  <button class="row-remove" onClick="{{t.remove}}" aria-label="Delete to-do">×</button>
+                </li>
+              </sc-for>
+            </ul>
+            <sc-if value="{{todo.empty}}" hint-placeholder-val="{{false}}"><div class="home-empty">Nothing on your list. Add what you need to follow up on.</div></sc-if>
+            <sc-if value="{{todo.hasDone}}" hint-placeholder-val="{{false}}">
+              <div class="todo-done-head"><button class="btn-ghost" style="padding:4px 0;" onClick="{{toggleDoneTodos}}">{{todo.doneToggleLabel}}</button><sc-if value="{{todo.showDone}}" hint-placeholder-val="{{false}}"><button class="btn-ghost" style="padding:4px 0;" onClick="{{clearDoneTodos}}">Clear done</button></sc-if></div>
+              <sc-if value="{{todo.showDone}}" hint-placeholder-val="{{false}}">
+                <ul class="todo-list todo-list-done">
+                  <sc-for list="{{todo.done}}" as="t" hint-placeholder-count="2">
+                    <li class="todo-item todo-is-done">
+                      <label class="todo-check"><input type="checkbox" checked="{{t.done}}" onChange="{{t.toggle}}"><span class="todo-label">{{t.text}}</span></label>
+                      <span class="todo-due">{{t.dueLabel}}</span>
+                      <button class="row-remove" onClick="{{t.remove}}" aria-label="Delete to-do">×</button>
+                    </li>
+                  </sc-for>
+                </ul>
+              </sc-if>
+            </sc-if>
+            <p class="field-hint" style="margin:10px 0 0;">Private: only you can see this list.</p>
+          </section>
           <section class="home-card" aria-labelledby="h-urgent">
             <div class="home-card-head"><h2 id="h-urgent">Needs attention</h2><span class="home-count">{{home.urgentCount}}</span></div>
             <sc-for list="{{home.urgent}}" as="u" hint-placeholder-count="3">
@@ -898,7 +1039,6 @@
                 <span class="home-stage-name"><i style="{{g.dot}}"></i>{{g.name}}</span>
                 <span class="home-bar"><i style="{{g.bar}}"></i></span>
                 <b>{{g.count}}</b>
-                <span class="home-sub">{{g.value}}</span>
               </button>
             </sc-for>
           </section>
@@ -1025,23 +1165,19 @@
               <sc-if value="{{selected.noBriefDoc}}" hint-placeholder-val="{{true}}"><button class="btn-ghost" style="padding:8px 0;text-align:left;color:#2547f4;" onClick="{{selected.goAddBrief}}">No brief link yet · add it in Docs</button></sc-if>
             </div>
           </div>
-          <sc-if value="{{selected.isUnqualified}}" hint-placeholder-val="{{true}}">
-            <div class="pl-row">
-              <button class="btn-primary" style="background:{{accent}}" onClick="{{selected.markQualified}}" disabled="{{selected.qualifyDisabled}}">Mark as qualified</button>
-              <span class="pl-meta">{{selected.qualifyHint}}</span>
-            </div>
-          </sc-if>
-          <sc-if value="{{selected.canUnqualify}}" hint-placeholder-val="{{false}}">
-            <div><button class="btn-ghost" style="padding:6px 0;" onClick="{{selected.unqualify}}">Mark as unqualified</button></div>
-          </sc-if>
+          <div class="pl-row"><span class="pl-meta">{{selected.qualifyHint}}</span></div>
         </div>
 
         <div class="pl-block">
           <h3 class="section-title">Probability</h3>
           <div class="pl-row"><span class="pl-big">{{selected.probText}}</span><span class="pl-meta">{{selected.weightText}}</span></div>
+          <sc-if value="{{selected.canVoice}}" hint-placeholder-val="{{false}}">
+            <button class="voice-cta" onClick="{{selected.openVoice}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v4"></path></svg><span>Fill by voice</span><span class="voice-cta-n">{{selected.voiceCount}}</span></button>
+          </sc-if>
+          <p class="field-hint" style="margin:0;">{{selected.autoHint}}</p>
           <div class="ladder" role="group" aria-label="Probability">
             <sc-for list="{{selected.rungs}}" as="r" hint-placeholder-count="5">
-              <button class="rung" style="{{r.style}}" onClick="{{r.onClick}}" disabled="{{r.disabled}}" title="{{r.need}}" aria-pressed="{{r.current}}"><b class="rung-pct">{{r.label}}</b><span class="rung-name">{{r.name}}</span></button>
+              <div class="rung" style="{{r.style}}" title="{{r.need}}" aria-current="{{r.ariaCurrent}}"><b class="rung-pct">{{r.label}}</b><span class="rung-name">{{r.name}}</span></div>
             </sc-for>
           </div>
           <sc-if value="{{selected.hasNext}}" hint-placeholder-val="{{true}}">
@@ -1174,7 +1310,18 @@
           <input class="field-input" placeholder="Name (optional)" value="{{docDraft.name}}" onChange="{{setDocName}}" aria-label="Document name">
           <input class="field-input full" type="url" inputMode="url" placeholder="Paste the document link (Drive, Dropbox, Figma…)" value="{{docDraft.url}}" onChange="{{setDocUrl}}" onKeyDown="{{docUrlKey}}" aria-label="Document link">
           <sc-if value="{{hasDocError}}" hint-placeholder-val="{{false}}"><div class="err full">{{docError}}</div></sc-if>
-          <button class="post-btn full" style="background:{{accent}}" onClick="{{addDoc}}">{{docBtnLabel}}</button>
+          <div class="doc-actions full">
+            <button class="post-btn" style="background:{{accent}}" onClick="{{addDoc}}">{{docBtnLabel}}</button>
+            <label class="{{attachCls}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"></path></svg><span>Attach file</span><input type="file" class="sr-file" accept="{{fileAccept}}" onChange="{{attachFromDocs}}" disabled="{{upload.busy}}"></label>
+          </div>
+          <div class="full"><sc-if value="{{upload.active}}" hint-placeholder-val="{{false}}">
+            <div class="up-row{{upload.suffix}}" role="status">
+              <div class="up-top"><span class="up-name">{{upload.name}}</span><span class="up-pct">{{upload.label}}</span></div>
+              <div class="up-bar"><i style="width: {{upload.pctCss}}"></i></div>
+              <sc-if value="{{upload.canCancel}}" hint-placeholder-val="{{false}}"><button class="btn-ghost up-cancel" onClick="{{cancelUpload}}">Cancel</button></sc-if>
+            </div>
+          </sc-if></div>
+          <p class="field-hint full" style="margin:0;">{{fileHint}}</p>
         </div>
       </div>
 
@@ -1265,15 +1412,29 @@
         <h2 class="modal-title">Team</h2>
         <button class="icon-btn" onClick="{{closeTeam}}" aria-label="Close">×</button>
       </div>
-      <p class="drawer-sub" style="margin:0 0 10px;">People here can be tagged and assigned. Add an email so they're notified by mail.</p>
+      <p class="drawer-sub" style="margin:0 0 10px;">{{teamIntro}}</p>
+      <sc-if value="{{hasTeamCode}}" hint-placeholder-val="{{false}}">
+        <div class="code-box" role="status">
+          <div class="code-for">{{teamCodeFor}}</div>
+          <div class="code-value">{{teamCodeValue}}</div>
+          <div class="field-hint">{{teamCodeHelp}}</div>
+          <div class="code-actions"><button class="btn-primary" style="background:{{accent}}" onClick="{{copyTeamCode}}">{{teamCodeCopyLabel}}</button><button class="btn-ghost" onClick="{{closeTeamCode}}">Done</button></div>
+        </div>
+      </sc-if>
+      <sc-if value="{{hasTeamStatusError}}" hint-placeholder-val="{{false}}"><div class="err" style="margin:0 0 10px;">{{teamStatusError}}</div></sc-if>
       <div class="team-list">
         <sc-for list="{{teamRows}}" as="t" hint-placeholder-count="3">
+          <div class="team-item">
           <div class="team-row">
             <sc-if value="{{isMaster}}" hint-placeholder-val="{{false}}"><input class="field-input team-name" style="font-weight:600;" value="{{t.nameValue}}" onChange="{{t.onName}}" onBlur="{{t.commitName}}" onKeyDown="{{t.nameKey}}" title="Edit name"></sc-if>
             <sc-if value="{{notMaster}}" hint-placeholder-val="{{true}}"><span class="team-name">{{t.name}} <span class="team-you">{{t.youLabel}}</span></span></sc-if>
             <input class="field-input team-email" placeholder="name@atomcontent.in" value="{{t.email}}" onChange="{{t.onEmail}}" onKeyDown="{{t.onKey}}" disabled="{{t.emailLocked}}">
             <sc-if value="{{t.canSave}}" hint-placeholder-val="{{false}}"><button class="mini-save" style="background:{{accent}}" onClick="{{t.save}}" disabled="{{t.clean}}">{{t.saveLabel}}</button></sc-if>
             <sc-if value="{{t.canRemove}}" hint-placeholder-val="{{false}}"><button class="row-remove" onClick="{{t.remove}}" aria-label="Remove">×</button></sc-if>
+          </div>
+            <sc-if value="{{isMaster}}" hint-placeholder-val="{{false}}">
+              <div class="team-pin"><span class="{{t.pinStatusCls}}">{{t.pinStatus}}</span><button class="mini-btn" onClick="{{t.issueCode}}" disabled="{{t.pinBusy}}">{{t.pinBtnLabel}}</button></div>
+            </sc-if>
           </div>
         </sc-for>
         <sc-if value="{{teamEmpty}}" hint-placeholder-val="{{false}}"><div class="empty">No one yet.</div></sc-if>
@@ -1286,7 +1447,7 @@
         </div>
       </sc-if>
       <sc-if value="{{notMaster}}" hint-placeholder-val="{{true}}">
-        <div class="lock-note" style="margin-top:14px;">You can set your own email. Only a master can add or remove people.</div>
+        <div class="lock-note" style="margin-top:14px;">You can set your own email. Only Master can add or remove people, or reset a PIN.</div>
       </sc-if>
     </div>
   </div>
@@ -1388,11 +1549,21 @@
               <div class="field"><span class="field-label">Intent call date</span><input class="field-input" type="date" value="{{gate.intentCallDate}}" onChange="{{gate.onIntent}}"></div>
             </sc-if>
             <sc-if value="{{gate.showDoc}}" hint-placeholder-val="{{false}}">
-              <div class="field"><span class="field-label">Add the {{gate.docType}} link</span>
+              <div class="field"><span class="field-label">Add the {{gate.docType}}: a link or a file</span>
                 <div class="doc-form">
                   <input class="field-input" placeholder="Name (optional)" value="{{gate.docName}}" onChange="{{gate.onDocName}}" aria-label="Document name">
                   <input class="field-input full" type="url" inputMode="url" placeholder="Paste the document link (Drive, Dropbox…)" value="{{gate.docUrl}}" onChange="{{gate.onDocUrl}}" aria-label="Document link">
-                  <button class="post-btn full" style="background:{{accent}}" onClick="{{gate.addDoc}}">{{gate.docBtnLabel}}</button>
+                  <div class="doc-actions full">
+                    <button class="post-btn" style="background:{{accent}}" onClick="{{gate.addDoc}}">{{gate.docBtnLabel}}</button>
+                    <label class="{{attachCls}}"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"></path></svg><span>Attach file</span><input type="file" class="sr-file" accept="{{fileAccept}}" onChange="{{gate.attachFile}}" disabled="{{upload.busy}}"></label>
+                  </div>
+                  <div class="full"><sc-if value="{{upload.active}}" hint-placeholder-val="{{false}}">
+            <div class="up-row{{upload.suffix}}" role="status">
+              <div class="up-top"><span class="up-name">{{upload.name}}</span><span class="up-pct">{{upload.label}}</span></div>
+              <div class="up-bar"><i style="width: {{upload.pctCss}}"></i></div>
+              <sc-if value="{{upload.canCancel}}" hint-placeholder-val="{{false}}"><button class="btn-ghost up-cancel" onClick="{{cancelUpload}}">Cancel</button></sc-if>
+            </div>
+          </sc-if></div>
                 </div>
               </div>
             </sc-if>
@@ -1427,17 +1598,6 @@
             </sc-if>
           </div>
         </sc-if>
-        <sc-if value="{{gate.canOverride}}" hint-placeholder-val="{{false}}">
-          <div class="override-box gate-section">
-            <span class="field-label">Master override</span>
-            <textarea class="field-input field-textarea" rows="2" maxLength="2000" placeholder="Why skip the requirement? This shows in the activity feed." value="{{gate.reason}}" onChange="{{gate.onReason}}" aria-label="Override reason"></textarea>
-          </div>
-        </sc-if>
-        <sc-if value="{{gate.needMasterHint}}" hint-placeholder-val="{{false}}"><p class="field-hint" style="margin:12px 0 0;">Can't meet it yet? A Master can override with a reason.</p></sc-if>
-      </sc-if>
-
-      <sc-if value="{{gate.wantsNote}}" hint-placeholder-val="{{false}}">
-        <div class="field gate-section"><span class="field-label">{{gate.noteLabel}}</span><input class="field-input" maxLength="1000" placeholder="{{gate.notePlaceholder}}" value="{{gate.note}}" onChange="{{gate.onNote}}" onKeyDown="{{gate.noteKey}}"></div>
       </sc-if>
 
       <sc-if value="{{gate.hasError}}" hint-placeholder-val="{{false}}"><div class="err" style="margin-top:10px;">{{gate.error}}</div></sc-if>
@@ -1454,6 +1614,155 @@
     <option value="{{c}}"></option>
   </sc-for>
 </datalist>
+
+<sc-if value="{{showAuth}}" hint-placeholder-val="{{false}}">
+  <div class="auth-screen">
+    <div class="auth-card">
+      <img class="auth-logo" src="./assets/atom-logo.png" alt="a-tom">
+      <div class="auth-eyebrow">Work in Prospects</div>
+      <sc-if value="{{authChecking}}" hint-placeholder-val="{{false}}"><p class="drawer-sub">Checking your sign-in…</p></sc-if>
+      <sc-if value="{{authSignedOut}}" hint-placeholder-val="{{true}}">
+        <h1 class="auth-title">Sign in</h1>
+        <div class="field"><span class="field-label">Your name</span><input class="field-input" autocomplete="username" placeholder="As on the team list" value="{{login.name}}" onChange="{{setLoginName}}" onKeyDown="{{loginKey}}"></div>
+        <div class="field"><span class="field-label">PIN</span><input class="field-input" type="password" inputmode="numeric" autocomplete="current-password" maxLength="8" placeholder="Your PIN or one-time code" value="{{login.pin}}" onChange="{{setLoginPin}}" onKeyDown="{{loginKey}}"></div>
+        <sc-if value="{{hasAuthError}}" hint-placeholder-val="{{false}}"><div class="err" role="alert">{{authError}}</div></sc-if>
+        <button class="btn-primary auth-btn" style="background:{{accent}}" onClick="{{doLogin}}" disabled="{{loginBusy}}">{{loginBtnLabel}}</button>
+        <p class="field-hint">{{loginHelp}}</p>
+      </sc-if>
+      <sc-if value="{{authSetPin}}" hint-placeholder-val="{{false}}">
+        <h1 class="auth-title">Choose your PIN</h1>
+        <p class="drawer-sub">{{setPinIntro}}</p>
+        <div class="field"><span class="field-label">New PIN (4 to 8 digits)</span><input class="field-input" type="password" inputmode="numeric" autocomplete="new-password" maxLength="8" value="{{pinForm.next}}" onChange="{{setPinNext}}" onKeyDown="{{pinFormKey}}"></div>
+        <div class="field"><span class="field-label">Type it again</span><input class="field-input" type="password" inputmode="numeric" autocomplete="new-password" maxLength="8" value="{{pinForm.confirm}}" onChange="{{setPinConfirm}}" onKeyDown="{{pinFormKey}}"></div>
+        <sc-if value="{{hasPinFormError}}" hint-placeholder-val="{{false}}"><div class="err" role="alert">{{pinForm.error}}</div></sc-if>
+        <button class="btn-primary auth-btn" style="background:{{accent}}" onClick="{{savePin}}" disabled="{{pinForm.busy}}">{{savePinLabel}}</button>
+        <button class="btn-ghost" style="padding:6px 0;" onClick="{{signOut}}">Sign out</button>
+      </sc-if>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{voiceOpen}}" hint-placeholder-val="{{false}}">
+  <div class="scrim vf-scrim">
+    <div class="vf" role="dialog" aria-modal="true" aria-label="Fill by voice">
+      <div class="vf-top">
+        <div class="vf-row">
+          <button class="vf-back" onClick="{{voice.close}}" aria-label="Close and go back"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"></path></svg><span>{{voice.brand}}</span></button>
+          <span class="vf-prob" style="{{voice.probStyle}}">{{voice.prob}}</span>
+        </div>
+        <sc-if value="{{voice.asking}}" hint-placeholder-val="{{true}}">
+          <div class="vf-title">Fill by voice</div>
+          <div class="vf-progress"><div class="vf-progress-row"><span>Question {{voice.qNum}} of {{voice.qTotal}}</span><span>{{voice.nextGoal}}</span></div><div class="vf-bar"><div class="vf-bar-fill" style="{{voice.progressStyle}}"></div></div></div>
+        </sc-if>
+        <sc-if value="{{voice.done}}" hint-placeholder-val="{{false}}">
+          <div class="vf-title">{{voice.doneTitle}}</div>
+          <div class="vf-change"><span>Probability</span><b>{{voice.probChange}}</b></div>
+        </sc-if>
+      </div>
+
+      <sc-if value="{{voice.asking}}" hint-placeholder-val="{{true}}">
+        <div class="vf-body">
+          <div class="vf-qbox"><h3 class="vf-q">{{voice.question}}</h3><p class="vf-hint">{{voice.hint}}</p></div>
+          <sc-if value="{{voice.isIdle}}" hint-placeholder-val="{{true}}">
+            <div class="vf-idle">Tap the mic and answer out loud. You can talk naturally.<button class="vf-link" onClick="{{voice.typeInstead}}">Type instead</button></div>
+          </sc-if>
+          <sc-if value="{{voice.isListening}}" hint-placeholder-val="{{false}}">
+            <div class="vf-listen" aria-live="polite"><span class="vf-kick" style="color:#2547f4">Listening…</span><span class="vf-heard">{{voice.heard}}<span class="vf-caret">|</span></span></div>
+          </sc-if>
+          <sc-if value="{{voice.isReview}}" hint-placeholder-val="{{false}}">
+            <div class="vf-review">
+              <sc-if value="{{voice.hasHeard}}" hint-placeholder-val="{{false}}"><div class="vf-said"><span class="vf-kick">You said</span><span>“{{voice.heard}}”</span></div></sc-if>
+              <span class="vf-kick" style="color:#1b6b45">Will fill · {{voice.fieldLabel}}</span>
+              <sc-if value="{{voice.isText}}" hint-placeholder-val="{{false}}"><textarea class="vf-input" rows="3" maxLength="2000" value="{{voice.textValue}}" onChange="{{voice.onText}}" aria-label="{{voice.fieldLabel}}"></textarea></sc-if>
+              <sc-if value="{{voice.isShort}}" hint-placeholder-val="{{false}}"><input class="vf-input" maxLength="200" value="{{voice.textValue}}" onChange="{{voice.onText}}" aria-label="{{voice.fieldLabel}}"></sc-if>
+              <sc-if value="{{voice.isDate}}" hint-placeholder-val="{{false}}"><input class="vf-input" type="date" value="{{voice.dateValue}}" onChange="{{voice.onDate}}" aria-label="{{voice.fieldLabel}}"></sc-if>
+              <sc-if value="{{voice.isYesNo}}" hint-placeholder-val="{{false}}"><div class="vf-yn"><button class="vf-ynb" style="{{voice.yesStyle}}" aria-pressed="{{voice.yesPressed}}" onClick="{{voice.pickYes}}">Yes</button><button class="vf-ynb" style="{{voice.noStyle}}" aria-pressed="{{voice.noPressed}}" onClick="{{voice.pickNo}}">No</button></div></sc-if>
+              <sc-if value="{{voice.isComp}}" hint-placeholder-val="{{false}}">
+                <input class="vf-input" maxLength="600" placeholder="Agency names, separated by commas" value="{{voice.compNames}}" onChange="{{voice.onCompNames}}" aria-label="Competitors">
+                <label class="check-row"><input type="checkbox" checked="{{voice.compUnknown}}" onChange="{{voice.onCompUnknown}}"><span>Not known yet</span></label>
+              </sc-if>
+              <span class="vf-small">Check it, fix any word, then save.</span>
+            </div>
+          </sc-if>
+          <sc-if value="{{voice.hasError}}" hint-placeholder-val="{{false}}"><div class="err" role="alert">{{voice.error}}</div></sc-if>
+          <sc-if value="{{voice.showMic}}" hint-placeholder-val="{{true}}">
+            <div class="vf-mic-area">
+              <div class="vf-mic-wrap">
+                <sc-if value="{{voice.isListening}}" hint-placeholder-val="{{false}}"><span class="vf-ring"></span></sc-if>
+                <button class="vf-mic" style="{{voice.micStyle}}" onClick="{{voice.micTap}}" aria-label="{{voice.micLabel}}">
+                  <sc-if value="{{voice.isListening}}" hint-placeholder-val="{{false}}"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"></rect></svg></sc-if>
+                  <sc-if value="{{voice.notListening}}" hint-placeholder-val="{{true}}"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v4"></path></svg></sc-if>
+                </button>
+              </div>
+              <span class="vf-caption">{{voice.micCaption}}</span>
+            </div>
+          </sc-if>
+          <div class="vf-actions">
+            <button class="vf-skip" onClick="{{voice.skip}}">Skip</button>
+            <button class="vf-save" style="{{voice.saveStyle}}" onClick="{{voice.save}}" disabled="{{voice.saveDisabled}}">Save &amp; next</button>
+          </div>
+          <p class="vf-foot">{{voice.footNote}}</p>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{voice.done}}" hint-placeholder-val="{{false}}">
+        <div class="vf-body">
+          <sc-if value="{{voice.hasSaved}}" hint-placeholder-val="{{true}}">
+            <span class="vf-kick">Filled in {{voice.brand}}</span>
+            <div class="vf-list"><sc-for list="{{voice.saved}}" as="x" hint-placeholder-count="3"><div class="vf-li"><span>{{x.label}}</span><b>{{x.text}}</b></div></sc-for></div>
+          </sc-if>
+          <sc-if value="{{voice.hasDoneIntro}}" hint-placeholder-val="{{false}}"><p class="vf-hint">{{voice.doneIntro}}</p></sc-if>
+          <sc-if value="{{voice.hasNextStep}}" hint-placeholder-val="{{true}}"><div class="vf-next"><b>{{voice.nextTitle}}</b><span>{{voice.nextText}}</span></div></sc-if>
+          <div style="flex:1"></div>
+          <sc-if value="{{voice.needsDoc}}" hint-placeholder-val="{{false}}"><button class="vf-save vf-done-btn" style="background:#2547f4" onClick="{{voice.goDocs}}">{{voice.docLabel}}</button></sc-if>
+          <button class="{{voice.backCls}}" onClick="{{voice.close}}">Back to {{voice.brand}}</button>
+        </div>
+      </sc-if>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{claudeOpen}}" hint-placeholder-val="{{false}}">
+  <div class="scrim">
+    <div class="modal" style="width:min(460px,calc(100% - 32px));">
+      <div class="modal-head">
+        <h2 class="modal-title">Use the board in Claude</h2>
+        <button class="icon-btn" onClick="{{closeClaude}}" aria-label="Close">×</button>
+      </div>
+      <p class="cl-intro">Talk or type to Claude and it updates the board as you, with the same rules. One-time setup, for each person, in their own Claude.</p>
+      <ol class="cl-steps">
+        <li><span class="cl-n">1</span><span>In Claude, open <b>Settings → Connectors</b> (called <b>Plugins</b> on some plans) and choose <b>Add custom connector</b>.</span></li>
+        <li><span class="cl-n">2</span><span>Paste this link:</span></li>
+      </ol>
+      <div class="cl-url"><code>{{mcpUrl}}</code><button class="cl-copy" onClick="{{copyMcpUrl}}" aria-label="Copy link"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"></rect><path d="M5 15V5a2 2 0 0 1 2-2h10"></path></svg></button></div>
+      <ol class="cl-steps" start="3">
+        <li><span class="cl-n">3</span><span>Tap <b>Connect</b>. The board's sign-in opens: enter your name and PIN, then <b>Allow</b>.</span></li>
+      </ol>
+      <div class="cl-try"><span class="field-label">Then try</span><span>“Add Zomato as a new prospect, the intent call was yesterday, and save this file as its Brief.”</span></div>
+      <p class="cl-small">Free Claude accounts can add one custom connector. Disconnect any time in Claude. Master's Reset PIN also disconnects that person.</p>
+    </div>
+  </div>
+</sc-if>
+
+<sc-if value="{{myPinOpen}}" hint-placeholder-val="{{false}}">
+  <div class="scrim">
+    <div class="modal" style="width:min(420px,calc(100% - 32px));">
+      <div class="modal-head">
+        <h2 class="modal-title">My PIN</h2>
+        <button class="icon-btn" onClick="{{closeMyPin}}" aria-label="Close">×</button>
+      </div>
+      <p class="drawer-sub" style="margin:0 0 14px;">{{myPinIntro}}</p>
+      <sc-if value="{{meHasPin}}" hint-placeholder-val="{{true}}"><div class="field"><span class="field-label">Current PIN</span><input class="field-input" type="password" inputmode="numeric" autocomplete="current-password" maxLength="8" value="{{pinForm.current}}" onChange="{{setPinCurrent}}" onKeyDown="{{pinFormKey}}"></div></sc-if>
+      <div class="field"><span class="field-label">New PIN (4 to 8 digits)</span><input class="field-input" type="password" inputmode="numeric" autocomplete="new-password" maxLength="8" value="{{pinForm.next}}" onChange="{{setPinNext}}" onKeyDown="{{pinFormKey}}"></div>
+      <div class="field"><span class="field-label">Type it again</span><input class="field-input" type="password" inputmode="numeric" autocomplete="new-password" maxLength="8" value="{{pinForm.confirm}}" onChange="{{setPinConfirm}}" onKeyDown="{{pinFormKey}}"></div>
+      <sc-if value="{{hasPinFormError}}" hint-placeholder-val="{{false}}"><div class="err" role="alert" style="margin-top:8px;">{{pinForm.error}}</div></sc-if>
+      <div class="modal-actions">
+        <button class="btn-ghost" onClick="{{closeMyPin}}">Cancel</button>
+        <button class="btn-primary" style="background:{{accent}}" onClick="{{savePin}}" disabled="{{pinForm.busy}}">{{savePinLabel}}</button>
+      </div>
+    </div>
+  </div>
+</sc-if>
 
 <nav class="m-nav m-only" style="grid-template-columns:repeat(5,1fr);">
   <button class="m-tab" style="{{mNavHomeStyle}}" onClick="{{mGoHome}}">
@@ -1498,7 +1807,9 @@
     <div class="m-sheet" onClick="{{stop}}">
       <div class="m-grab"></div>
       <h2 class="m-sheet-title">More</h2>
-      <div class="field" style="margin-bottom:8px;"><span class="field-label">Posting as</span><input class="field-input" value="{{viewerName}}" onChange="{{setViewerName}}" onBlur="{{registerViewer}}"></div>
+      <div class="m-me"><span class="field-label">Signed in as</span><span class="me-name">{{viewerName}}</span></div>
+      <button class="m-row" onClick="{{openMyPin}}"><span>My PIN</span><span class="m-row-sub">Change your PIN</span></button>
+      <button class="m-row" onClick="{{openClaude}}"><span>Use in Claude</span><span class="m-row-sub">Talk to update the board</span></button>
       <sc-if value="{{showInstall}}" hint-placeholder-val="{{false}}"><button class="m-row" onClick="{{installApp}}"><span>Install app</span><span class="m-row-sub">Home screen</span></button></sc-if>
       <sc-if value="{{gmailEnabled}}" hint-placeholder-val="{{false}}"><button class="m-row" onClick="{{gmailClick}}"><span>{{gmailLabel}}</span><span class="m-row-sub">Gmail</span></button></sc-if>
       <button class="m-row m-row-switch" onClick="{{togglePush}}">
@@ -1510,6 +1821,7 @@
       <sc-if value="{{isMaster}}" hint-placeholder-val="{{false}}"><button class="m-row" onClick="{{mOpenMg}}"><span>Manage</span><span class="m-row-sub">Stages, categories…</span></button></sc-if>
       <button class="m-row" onClick="{{mToggleMaster}}"><span>{{masterLabel}}</span><span class="m-row-sub">Edit access</span></button>
       <button class="m-row" onClick="{{mToggleView}}"><span>{{mViewLabel}}</span><span class="m-row-sub">View</span></button>
+      <button class="m-row" onClick="{{signOut}}"><span>Sign out</span><span class="m-row-sub">{{viewerName}}</span></button>
     </div>
   </div>
 </sc-if>
@@ -1561,8 +1873,6 @@ const RL = window.AtomRules;   // deal rules shared with the server (rules.js)
 const CATEGORIES = ['Campaign','Social','Ngen','Chopshop'];
 const DOC_TYPES = ['Brief','Deck','Proposal','Contract','Other'];
 const MAIL_TABLE = 'atom_mail';
-const MASTER_PIN_KEY = 'atom-wip-master-pin';
-const MASTER_KEY = 'atom-wip-master';
 const STAGES = ['New','Contacted','Pitch','Proposal','Negotiation','Won','Lost'];
 const PRIORITIES = ['High','Medium','Low'];
 const PALETTE = ['#2547f4','#173099','#558a42','#c9a82d','#a63244','#6a9bcc','#8a8e99','#0f172a'];
@@ -1578,21 +1888,77 @@ const TABLE = 'atom_board';
 const BACKEND = 'neon';
 const VAPID_PUBLIC_KEY = 'BPpiuECNyJme8a6JF6ijyARFW9QvRTn7AORwHIzY0lvkXE0kuqmK64PrYeKgPO3PuIWUqmRbFDBeDDk6s_FZBh0';
 const API_BASE = '/api';
+const OWNER_KEY = 'atom-wip-board-owner';
+// ---------- Fill by voice: the questions it can ask, and how a spoken answer becomes a value ----------
+const VOICE_QS = {
+  intentCallDate: { field: 'intentCallDate', kind: 'date', label: 'Intent call date', q: 'When was the intent call?', hint: 'Say a date, like "28th December" or "yesterday".' },
+  engagementNote: { field: 'engagementNote', kind: 'text', label: 'Engagement evidence', q: 'How is the client investing time in this deal?', hint: 'Calls taken, materials shared, reviews done.' },
+  differentiator: { field: 'differentiator', kind: 'text', label: 'Our differentiator', q: 'Why should they pick us over the others?', hint: 'What makes us the right team for this one.' },
+  competitors: { field: 'competitors', kind: 'competitors', label: 'Competitors', q: 'Who else are they talking to?', hint: 'Name the other agencies, or say you don\'t know yet.' },
+  decisionMaker: { field: 'decisionMaker', kind: 'short', label: 'Main decision maker', q: 'Who is the main decision maker?', hint: 'Say their name and role.' },
+  scriptApproved: { field: 'scriptApproved', kind: 'yesno', label: 'Script approved', q: 'Has the decision maker approved the script?', hint: 'Yes or no is enough.' },
+  budgetApproved: { field: 'budgetApproved', kind: 'yesno', label: 'Budget approved', q: 'Is the budget approved?', hint: 'Yes or no is enough.' },
+  confirmationNote: { field: 'confirmationNote', kind: 'text', label: 'Confirmation', q: 'What confirmation do you have?', hint: 'An email, a PO, or a yes on a call, and when.' }
+};
+const speechRecognition = () => (typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)) || null;
+const pad2 = (n) => String(n).padStart(2, '0');
+const isoDay = (d) => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+/** "28th December", "Dec 28 2026", "28/12", "yesterday", "last Monday" → YYYY-MM-DD (day before month, as in India). */
+function voiceDate(t) {
+  const s = String(t || '').toLowerCase().replace(/(\d+)\s*(st|nd|rd|th)\b/g, '$1').replace(/[,.]/g, ' ').replace(/\s+/g, ' ');
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const back = (n) => { const d = new Date(today); d.setDate(d.getDate() - n); return isoDay(d); };
+  const make = (y, mo, d) => {
+    if (!(mo >= 1 && mo <= 12 && d >= 1 && d <= 31)) return '';
+    let yr = y ? (y < 100 ? 2000 + y : y) : today.getFullYear();
+    let dt = new Date(yr, mo - 1, d);
+    if (!y && dt - today > 31 * 86400000) dt = new Date(yr - 1, mo - 1, d);   // "28 Dec" said in January means last year
+    return dt.getMonth() === mo - 1 ? isoDay(dt) : '';
+  };
+  if (/day before yesterday/.test(s)) return back(2);
+  if (/yesterday/.test(s)) return back(1);
+  if (/\btoday\b/.test(s)) return back(0);
+  let m = /(\d{4})-(\d{1,2})-(\d{1,2})/.exec(s); if (m) return make(+m[1], +m[2], +m[3]);
+  m = /\b(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{2,4}))?\b/.exec(s); if (m) return make(m[3] ? +m[3] : 0, +m[2], +m[1]);
+  const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+  const mi = (w) => MONTHS.findIndex(x => String(w || '').startsWith(x));
+  m = /\b(\d{1,2}) (?:of )?([a-z]{3,})(?: (\d{4}))?/.exec(s); if (m && mi(m[2]) >= 0) return make(m[3] ? +m[3] : 0, mi(m[2]) + 1, +m[1]);
+  m = /\b([a-z]{3,}) (\d{1,2})(?: (\d{4}))?\b/.exec(s); if (m && mi(m[1]) >= 0) return make(m[3] ? +m[3] : 0, mi(m[1]) + 1, +m[2]);
+  const DAYS = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+  const wd = DAYS.findIndex(d => s.includes(d));
+  if (wd >= 0) { let diff = (today.getDay() - wd + 7) % 7; if (diff === 0 && /last/.test(s)) diff = 7; return back(diff); }
+  return '';
+}
+function voiceYesNo(t) {
+  const s = ' ' + String(t || '').toLowerCase().replace(/[’']/g, "'") + ' ';
+  if (/\b(no|not|nope|nahi|nah|never|pending|haven't|hasn't|hadn't|didn't|isn't|wasn't|yet to)\b/.test(s)) return false;
+  if (/\b(yes|yeah|yep|yup|haan|han|ha|done|approved|confirmed|sure|correct|ok|okay|of course|it is|he has|she has|they have|he did|she did|they did)\b/.test(s)) return true;
+  return null;
+}
+function voiceCompetitors(t) {
+  const s = String(t || '').trim();
+  if (/\b(don'?t know|do not know|not sure|no idea|not known|unknown|no one|nobody|none)\b/i.test(s)) return { names: '', unknown: true };
+  const cleaned = s.replace(/^(i think\s+)?(they('re| are)\s+)?(also\s+)?(talking to|speaking to|considering|looking at|meeting|working with)\s+/i, '').replace(/[.!]+$/, '');
+  const names = cleaned.split(/\s*(?:,|&|\band\b|\balso\b|\bplus\b)\s*/i).map(x => x.trim()).filter(x => x && x.length <= 120).slice(0, 10);
+  return { names: names.map(n => n.charAt(0).toUpperCase() + n.slice(1)).join(', '), unknown: false };
+}
+const sentence = (t) => { const x = String(t || '').trim(); return x ? x.charAt(0).toUpperCase() + x.slice(1) : ''; };
+const FILE_EXTS = ['pdf', 'doc', 'docx', 'ppt', 'pptx', 'key', 'xls', 'xlsx', 'csv', 'txt', 'md', 'rtf', 'odt', 'odp', 'ods', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'heic', 'zip'];
+const FILE_MAX_BYTES = 25 * 1024 * 1024;
+const fmtBytes = (b) => b >= 1048576 ? (Math.round(b / 104857.6) / 10) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';   // whose copy of the board this browser holds
+let onAuthLost = null;                        // set by the page: called when the server says the sign-in is gone
 const POLL_MS = 4000;
 function neonClient() {
   const call = async (path, opts) => {
     try {
       const r = await fetch(API_BASE + path, opts);
       const txt = await r.text(); let j = null; try { j = txt ? JSON.parse(txt) : null; } catch (e) {}
+      if ((r.status === 401 || (r.status === 403 && j && j.error === 'pin_change_required')) && onAuthLost) onAuthLost(r.status === 403 ? 'pin' : 'out');
       if (!r.ok) return { data: null, error: { message: (j && j.error) || txt || ('HTTP ' + r.status), context: { status: r.status, json: async () => j || {} } } };
       return { data: j, error: null };
     } catch (e) { return { data: null, error: { message: e.message, context: { status: 0, json: async () => ({}) } } }; }
   };
-  const post = (path, body, withMaster) => {
-    const headers = { 'Content-Type': 'application/json', 'X-Board-Version': String(RL.BOARD_VERSION) };
-    if (withMaster) { try { const pin = localStorage.getItem(MASTER_PIN_KEY); if (pin) headers['X-Master-Pin'] = pin; } catch (e) {} }
-    return call(path, { method: 'POST', headers, body: JSON.stringify(body) });
-  };
+  const post = (path, body) => call(path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Board-Version': String(RL.BOARD_VERSION) }, body: JSON.stringify(body) });
   let lastTs = '';
   const track = (rows) => { (rows || []).forEach(r => { if (r.updated_at && r.updated_at > lastTs) lastTs = r.updated_at; }); };
   const client = {
@@ -1602,7 +1968,7 @@ function neonClient() {
           const run = (keys) => call('/board' + (keys ? '?keys=' + encodeURIComponent(keys.join(',')) : '')).then(res => { if (!keys) track(res.data); return res; });
           return { then: (a, b) => run(null).then(a, b), in: (col, keys) => run(keys) };
         },
-        upsert(rows) { return post('/board', { rows }, true); },
+        upsert(rows) { return post('/board', { rows }); },
         insert(rows) { return post('/mail', { rows }); }
       };
     },
@@ -1749,6 +2115,11 @@ class Component extends DCLogic {
     docTypes: [...DOC_TYPES],
     mgOpen: false, mgTab: 'stages', mgDrafts: {}, mgNew: '',
     mgRestore: null, outdated: false,
+    auth: 'checking', authError: '', me: null, login: { name: '', pin: '', busy: false },
+    pinForm: { current: '', next: '', confirm: '', busy: false, error: '' }, myPinOpen: false, voice: null, claudeOpen: false,
+    teamStatus: null, teamStatusLoading: false, teamStatusError: '', teamCode: null, issuingFor: null,
+    upload: null,
+    todos: [], todosLoading: false, todosError: '', todoDraft: { text: '', due: '' }, todoAdding: false, showDoneTodos: false,
     delivDrafts: {}, docEdit: null, updEdit: null, updEditText: '', nameDrafts: {},
     catOpen: false, catDrafts: {}, newCatName: '',
     priorities: [...PRIORITIES],
@@ -1803,7 +2174,7 @@ class Component extends DCLogic {
       document.addEventListener('touchend', (e) => { const now = Date.now(); if (now - lastTap < 300 && !(e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) e.preventDefault(); lastTap = now; }, { passive: false });
     } catch (e) {}
     setTimeout(() => this.syncPushState(), 600);
-    this._vis = () => { if (!document.hidden) this.syncPushState(); };
+    this._vis = () => { if (!document.hidden) { this.syncPushState(); this.loadTodos(); } };
     document.addEventListener('visibilitychange', this._vis);
     try { const pid = new URLSearchParams(location.search).get('p'); if (pid) { this._openOnLoad = pid; history.replaceState(null, '', location.pathname); } } catch (e) {}
     this._openTimer = setInterval(() => { if (this._openOnLoad && this.state.prospects.some(p => p.id === this._openOnLoad)) { this.openDrawer(this._openOnLoad); this._openOnLoad = null; } if (!this._openOnLoad) clearInterval(this._openTimer); }, 400);
@@ -1844,14 +2215,8 @@ class Component extends DCLogic {
   init() {
     if (this._inited) return;
     this._inited = true;
-    let stored = null;
-    try { const raw = localStorage.getItem(STORE_KEY); if (raw) stored = JSON.parse(raw); } catch (e) {}
-    this._seen = new Set(((stored && stored.notifications) || []).map(n => n.id));
-    if (stored) { this._remote = true; this.setState(normShared(stored)); }
-    else { this.persist(); }
-    try { if (localStorage.getItem(MASTER_KEY) === '1' && localStorage.getItem(MASTER_PIN_KEY)) { this.setState({ isMaster: true }); this.verifyStoredMaster(); } } catch (e) {}
-    this._loaded = true;
-    try { const v = localStorage.getItem(VIEWER_KEY); if (v) this.setState({ viewerName: v }); } catch (e) {}
+    onAuthLost = (kind) => this.onAuthLost(kind);
+    try { localStorage.removeItem('atom-wip-master'); localStorage.removeItem('atom-wip-master-pin'); } catch (e) {}   // the old stored Master PIN
     this._onStorage = (e) => {
       if (e.key !== STORE_KEY || !e.newValue) return;
       let d; try { d = JSON.parse(e.newValue); } catch (err) { return; }
@@ -1860,8 +2225,280 @@ class Component extends DCLogic {
       this.setState(normShared(d));
     };
     window.addEventListener('storage', this._onStorage);
-    this.connectRemote();
+    this.checkAuth();
   }
+  // ---------- Sign-in: each person has their own PIN; the server keeps the session in an HttpOnly cookie ----------
+  authFetch = async (body) => {
+    const opts = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' };
+    const r = await fetch(API_BASE + '/auth', opts);
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    return { ok: r.ok, status: r.status, j: j || {} };
+  };
+  checkAuth = async () => {
+    this.setState({ auth: 'checking', authError: '' });
+    try {
+      const r = await this.authFetch();
+      if (r.ok && r.j.user) this.onSignedIn(r.j.user);
+      else this.setState({ auth: 'signed-out', authError: r.status === 401 ? '' : (r.j.message || r.j.error || 'Could not check your sign-in (' + r.status + ').') });
+    } catch (e) { this.setState({ auth: 'signed-out', authError: 'Cannot reach the server. Check your connection and try again.' }); }
+  };
+  onSignedIn = (user) => {
+    try { localStorage.setItem(VIEWER_KEY, user.name); } catch (e) {}
+    this.setState(s => ({ me: user, viewerName: user.name, isMaster: !!user.isMaster, auth: user.mustChangePin ? 'set-pin' : 'ok', authError: '',
+      login: { ...s.login, name: user.name, pin: '', busy: false }, pinForm: { current: '', next: '', confirm: '', busy: false, error: '' } }));
+    if (!user.mustChangePin) this.startBoard(user.name);
+  };
+  startBoard = (name) => {
+    if (this._boardStarted) return;
+    this._boardStarted = true;
+    let stored = null;
+    const owner = String(name || '').trim().toLowerCase();
+    try {
+      // A browser shared by two people never shows one person's cached copy to the other.
+      if ((localStorage.getItem(OWNER_KEY) || '') === owner) { const raw = localStorage.getItem(STORE_KEY); if (raw) stored = JSON.parse(raw); }
+      else localStorage.removeItem(STORE_KEY);
+      localStorage.setItem(OWNER_KEY, owner);
+    } catch (e) {}
+    this._seen = new Set(((stored && stored.notifications) || []).map(n => n.id));
+    if (stored) { this._remote = true; this.setState(normShared(stored)); }
+    this._loaded = true;
+    this.connectRemote();
+    this.loadTodos();
+  };
+  onAuthLost = (kind) => {
+    if (kind === 'pin') { this.setState({ auth: 'set-pin' }); return; }
+    if (this.state.auth !== 'ok') return;
+    this.disconnectRemote();
+    this._boardStarted = false;
+    this.setState({ auth: 'signed-out', isMaster: false, authError: 'You were signed out. Sign in again to continue.' });
+  };
+  setLoginName = (e) => { const v = e.target.value; this.setState(s => ({ login: { ...s.login, name: v }, authError: '' })); };
+  setLoginPin = (e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 8); this.setState(s => ({ login: { ...s.login, pin: v }, authError: '' })); };
+  loginKey = (e) => { if (e.key === 'Enter') this.doLogin(); };
+  doLogin = async () => {
+    const name = this.state.login.name.trim(), pin = this.state.login.pin.trim();
+    if (!name || !pin) { this.setState({ authError: 'Enter your name and PIN.' }); return; }
+    if (this.state.login.busy) return;
+    this.setState(s => ({ login: { ...s.login, busy: true }, authError: '' }));
+    try {
+      const r = await this.authFetch({ action: 'login', name, pin });
+      if (!r.ok || !r.j.user) { this.setState(s => ({ login: { ...s.login, busy: false, pin: '' }, authError: r.j.error || r.j.message || 'Sign-in failed (' + r.status + ').' })); return; }
+      this.onSignedIn(r.j.user);
+    } catch (e) { this.setState(s => ({ login: { ...s.login, busy: false }, authError: 'Cannot reach the server. Check your connection and try again.' })); }
+  };
+  setPinField = (k) => (e) => { const v = e.target.value.replace(/\D/g, '').slice(0, 8); this.setState(s => ({ pinForm: { ...s.pinForm, [k]: v, error: '' } })); };
+  savePin = async () => {
+    const f = this.state.pinForm;
+    const forced = this.state.auth === 'set-pin';
+    const fail = (msg) => this.setState(s => ({ pinForm: { ...s.pinForm, busy: false, error: msg } }));
+    if (f.busy) return;
+    if (!forced && this.state.me && this.state.me.hasPin && !f.current) return fail('Enter your current PIN.');
+    if (!/^\d{4,8}$/.test(f.next)) return fail('Your new PIN must be 4 to 8 digits.');
+    if (f.next !== f.confirm) return fail('The two new PINs do not match.');
+    this.setState(s => ({ pinForm: { ...s.pinForm, busy: true, error: '' } }));
+    try {
+      const r = await this.authFetch({ action: 'set-pin', currentPin: f.current, newPin: f.next });
+      if (!r.ok) return fail(r.j.error || r.j.message || 'Could not save your PIN (' + r.status + ').');
+      if (forced) { this.onSignedIn(r.j.user); return; }
+      this.setState({ me: r.j.user, myPinOpen: false, pinForm: { current: '', next: '', confirm: '', busy: false, error: '' } });
+      this.showToast({ from: '✓ PIN changed', verb: '', prospectBrand: '', text: 'Use your new PIN next time you sign in. Other devices were signed out.' });
+    } catch (e) { fail('Cannot reach the server. Nothing was changed.'); }
+  };
+  pinFormKey = (e) => { if (e.key === 'Enter') this.savePin(); };
+  // ---------- My to-dos: private to the signed-in person (the server only ever returns your own) ----------
+  todoApi = async (body) => {
+    const opts = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' };
+    const r = await fetch(API_BASE + '/todos', opts);
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    if (r.status === 401 || (r.status === 403 && j && j.error === 'pin_change_required')) this.onAuthLost(r.status === 403 ? 'pin' : 'out');
+    if (!r.ok) throw new Error((j && (j.error || j.message)) || ('HTTP ' + r.status));
+    return j || {};
+  };
+  loadTodos = async () => {
+    if (this.state.auth !== 'ok') return;
+    this.setState(s => ({ todosLoading: !s.todos.length, todosError: '' }));
+    try { const j = await this.todoApi(); this.setState({ todos: Array.isArray(j.todos) ? j.todos : [], todosLoading: false }); }
+    catch (e) { this.setState({ todosLoading: false, todosError: 'Could not load your to-dos: ' + e.message }); }
+  };
+  setTodoText = (e) => { const v = e.target.value; this.setState(s => ({ todoDraft: { ...s.todoDraft, text: v }, todosError: '' })); };
+  setTodoDue = (e) => { const v = e.target.value; this.setState(s => ({ todoDraft: { ...s.todoDraft, due: v }, todosError: '' })); };
+  todoKey = (e) => { if (e.key === 'Enter') this.addTodo(); };
+  addTodo = async () => {
+    const text = this.state.todoDraft.text.replace(/\s+/g, ' ').trim(), due = this.state.todoDraft.due;
+    if (this.state.todoAdding) return;
+    if (!text) { this.setState({ todosError: 'Write what needs doing.' }); return; }
+    if (text.length > 300) { this.setState({ todosError: 'Keep a to-do under 300 characters.' }); return; }
+    if (due && !/^\d{4}-\d{2}-\d{2}$/.test(due)) { this.setState({ todosError: 'The due date is not a valid date.' }); return; }
+    this.setState({ todoAdding: true, todosError: '' });
+    try {
+      const j = await this.todoApi({ action: 'create', text, due: due || null });
+      this.setState(s => ({ todos: [...s.todos, j.todo], todoDraft: { text: '', due: '' }, todoAdding: false }));
+    } catch (e) { this.setState({ todoAdding: false, todosError: 'Not added: ' + e.message }); }
+  };
+  toggleTodo = async (id) => {
+    const before = this.state.todos;
+    const t = before.find(x => x.id === id); if (!t) return;
+    const done = !t.done;
+    this.setState({ todos: before.map(x => x.id === id ? { ...x, done, doneAt: done ? new Date().toISOString() : null } : x), todosError: '' });
+    try { const j = await this.todoApi({ action: 'update', id, done }); this.setState(s => ({ todos: s.todos.map(x => x.id === id ? j.todo : x) })); }
+    catch (e) { this.setState(s => ({ todos: s.todos.map(x => x.id === id ? t : x), todosError: 'Not saved: ' + e.message })); }
+  };
+  removeTodo = async (id) => {
+    const t = this.state.todos.find(x => x.id === id); if (!t) return;
+    this.setState(s => ({ todos: s.todos.filter(x => x.id !== id), todosError: '' }));
+    try { await this.todoApi({ action: 'delete', id }); }
+    catch (e) { this.setState(s => ({ todos: [...s.todos, t], todosError: 'Not deleted: ' + e.message })); }
+  };
+  toggleDoneTodos = () => this.setState(s => ({ showDoneTodos: !s.showDoneTodos }));
+  clearDoneTodos = async () => {
+    const n = this.state.todos.filter(t => t.done).length;
+    if (!n || !window.confirm('Delete ' + n + ' done ' + (n === 1 ? 'item' : 'items') + '?')) return;
+    try { const j = await this.todoApi({ action: 'clear-done' }); this.setState({ todos: j.todos || [], todosError: '' }); }
+    catch (e) { this.setState({ todosError: 'Not cleared: ' + e.message }); }
+  };
+  openMyPin = () => this.setState({ myPinOpen: true, mobileMenu: false, pinForm: { current: '', next: '', confirm: '', busy: false, error: '' } });
+  closeMyPin = () => this.setState({ myPinOpen: false });
+
+  // ---------- Use with Claude (the plug-in): setup card ----------
+  mcpUrl = () => { try { return window.location.origin + '/mcp'; } catch (e) { return '/mcp'; } };
+  openClaude = () => this.setState({ claudeOpen: true, mobileMenu: false, mMoreOpen: false });
+  closeClaude = () => this.setState({ claudeOpen: false });
+  copyMcpUrl = async () => {
+    const url = this.mcpUrl();
+    let ok = false;
+    try { await navigator.clipboard.writeText(url); ok = true; } catch (e) {}
+    this.showToast(ok ? { from: '✓ Copied', verb: '', prospectBrand: '', text: url } : { from: 'Copy this link', verb: '', prospectBrand: '', text: url });
+  };
+
+  // ---------- Fill by voice: asks only what is still missing, saves one answer at a time ----------
+  voiceQueue = (p) => {
+    const cur = RL.probOf(p);
+    const start = cur ? RL.PROB_KEYS.indexOf(cur) + 1 : 0;
+    const ids = [];
+    RL.PROB_KEYS.slice(start).forEach(k => RL.REQUIREMENTS[k].forEach(r => { if (VOICE_QS[r.id] && !r.test(p)) ids.push(r.id); }));
+    return ids;
+  };
+  voiceInit = (qid, p) => {
+    const q = VOICE_QS[qid];
+    if (!q || !p) return '';
+    if (q.kind === 'yesno') return p[q.field] === true ? true : null;
+    if (q.kind === 'competitors') return { names: '', unknown: p.competitorsUnknown === true };
+    return String(p[q.field] || '');
+  };
+  setVoice = (patch) => this.setState(s => (s.voice ? { voice: { ...s.voice, ...patch } } : null));
+  stopRec = () => { const r = this._rec; this._rec = null; if (r) { try { r.onend = null; r.onresult = null; r.onerror = null; r.abort(); } catch (e) {} } };
+  openVoice = () => {
+    const id = this.state.selectedId;
+    const raw = this.state.prospects.find(x => x.id === id);
+    if (!raw || !this.canEdit(raw)) return;
+    const merged = this.mergedProspect(id);
+    if (Object.keys(this.state.edits || {}).length && !this.applyEdits(id, true)) return;
+    const queue = this.voiceQueue(merged);
+    const hasSR = !!speechRecognition();
+    this.setState({ voice: { id, queue, i: 0, mode: queue.length ? (hasSR ? 'idle' : 'review') : 'done', heard: '', value: queue.length ? this.voiceInit(queue[0], merged) : '', saved: [], startProb: RL.probOf(merged) || null, error: '' } });
+  };
+  closeVoice = () => { this.stopRec(); this.setState({ voice: null }); };
+  voiceType = () => this.setVoice({ mode: 'review', error: '' });
+  voiceParse = (qid, heard) => {
+    const q = VOICE_QS[qid];
+    if (q.kind === 'date') return voiceDate(heard);
+    if (q.kind === 'yesno') return voiceYesNo(heard);
+    if (q.kind === 'competitors') return voiceCompetitors(heard);
+    return sentence(heard).slice(0, q.kind === 'short' ? 200 : 2000);
+  };
+  voiceMic = () => {
+    const v = this.state.voice;
+    if (!v || v.mode === 'done') return;
+    if (v.mode === 'listening') { const r = this._rec; if (r) { try { r.stop(); } catch (e) {} } return; }
+    const SR = speechRecognition();
+    if (!SR) { this.setVoice({ mode: 'review', error: 'Speech-to-text is not available in this browser. Tap the box and use the mic on your keyboard.' }); return; }
+    this.stopRec();
+    let rec;
+    try { rec = new SR(); } catch (e) { this.setVoice({ mode: 'review', error: 'The microphone could not start. Type the answer instead.' }); return; }
+    const qid = v.queue[v.i];
+    let finalText = '', lastErr = '';
+    rec.lang = 'en-IN'; rec.interimResults = true; rec.continuous = false; rec.maxAlternatives = 1;
+    rec.onresult = (e) => {
+      let interim = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) { const t = e.results[i][0].transcript; if (e.results[i].isFinal) finalText += (finalText ? ' ' : '') + t.trim(); else interim += t; }
+      this.setVoice({ heard: (finalText + ' ' + interim).trim() });
+    };
+    rec.onerror = (e) => { lastErr = (e && e.error) || 'error'; };
+    rec.onend = () => {
+      if (this._rec !== rec) return;
+      this._rec = null;
+      const cur = this.state.voice;
+      if (!cur || cur.mode !== 'listening') return;
+      const heard = String(cur.heard || finalText || '').trim();
+      if (!heard) {
+        const denied = lastErr === 'not-allowed' || lastErr === 'service-not-allowed';
+        this.setVoice({ mode: denied ? 'review' : 'idle', error: denied ? 'The microphone is blocked for this site. Allow it in your browser settings, or type the answer.' : 'Didn\'t catch that. Tap the mic and try again, or type it.' });
+        return;
+      }
+      this.setVoice({ mode: 'review', heard, value: this.voiceParse(qid, heard), error: '' });
+    };
+    this._rec = rec;
+    this.setVoice({ mode: 'listening', heard: '', error: '' });
+    try { rec.start(); } catch (e) { this._rec = null; this.setVoice({ mode: 'review', error: 'The microphone could not start. Type the answer instead.' }); }
+  };
+  voiceNext = (item) => {
+    this.stopRec();
+    const v = this.state.voice;
+    if (!v) return;
+    const p = this.state.prospects.find(x => x.id === v.id);
+    const saved = item ? [...v.saved, item] : v.saved;
+    const i = v.i + 1;
+    if (i >= v.queue.length) {
+      this.setState({ voice: { ...v, saved, i, mode: 'done', heard: '', error: '' } });
+      if (saved.length && p) this.saved(p.brand, 'Filled ' + saved.length + (saved.length === 1 ? ' answer' : ' answers') + ' by voice.');
+      return;
+    }
+    const nextP = item && this._voicePatched ? this._voicePatched : p;
+    this.setState({ voice: { ...v, saved, i, mode: speechRecognition() ? 'idle' : 'review', heard: '', value: this.voiceInit(v.queue[i], nextP), error: '' } });
+  };
+  voiceSkip = () => { this._voicePatched = null; this.voiceNext(null); };
+  voiceSave = () => {
+    const v = this.state.voice;
+    if (!v || v.mode !== 'review') return;
+    const qid = v.queue[v.i], q = VOICE_QS[qid];
+    const p = this.state.prospects.find(x => x.id === v.id);
+    if (!p || !q) return;
+    const patch = {};
+    let shown = '';
+    if (q.kind === 'text' || q.kind === 'short') {
+      const t = String(v.value || '').trim();
+      if (!t) { this.setVoice({ error: 'Say or type an answer first, or tap Skip.' }); return; }
+      patch[q.field] = t; shown = t;
+    } else if (q.kind === 'date') {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v.value || ''))) { this.setVoice({ error: 'Pick the date, or tap Skip.' }); return; }
+      patch[q.field] = v.value;
+      try { shown = new Date(v.value + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { shown = v.value; }
+    } else if (q.kind === 'yesno') {
+      if (typeof v.value !== 'boolean') { this.setVoice({ error: 'Tap Yes or No.' }); return; }
+      patch[q.field] = v.value; shown = v.value ? 'Yes' : 'No';
+    } else {
+      const val = v.value || {};
+      const names = String(val.names || '').split(/\s*,\s*/).map(x => x.trim()).filter(Boolean);
+      if (!names.length && !val.unknown) { this.setVoice({ error: 'Name at least one, or tick "Not known yet".' }); return; }
+      const cur = toArr(p.competitors).filter(c => c && String(c.name || '').trim()).map(c => ({ name: String(c.name), notes: String(c.notes || '') }));
+      names.forEach(n => { if (!cur.some(c => sameName(c.name, n))) cur.push({ name: n.slice(0, 120), notes: '' }); });
+      patch.competitors = cur.slice(0, RL.LIMITS.competitors);
+      patch.competitorsUnknown = patch.competitors.length ? false : true;
+      shown = names.length ? names.join(', ') : 'Not known yet';
+    }
+    const next = { ...p, ...patch };
+    const errs = RL.validateProspect(next);
+    if (errs.length) { this.setVoice({ error: errs[0] }); return; }
+    this._voicePatched = next;
+    this.setState(s => ({ prospects: s.prospects.map(x => x.id === v.id ? { ...x, ...patch, lastUpdateLabel: 'Just now' } : x) }));
+    this.voiceNext({ label: q.label, text: shown });
+  };
+  signOut = async () => {
+    if (this.state.pushOn && this.togglePush) { try { await this.togglePush(); } catch (e) {} }   // stop this phone getting their alerts
+    try { await this.authFetch({ action: 'logout' }); } catch (e) {}
+    try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(OWNER_KEY); } catch (e) {}
+    try { window.location.reload(); } catch (e) {}
+  };
   cleanPriorities() {
     const s = this.state;
     const pr = cleanPriorityList(s.priorities);
@@ -2006,6 +2643,7 @@ class Component extends DCLogic {
     window.removeEventListener('storage', this._onStorage);
     clearTimeout(this._toastTimer);
     clearTimeout(this._pushTimer);
+    this.stopRec && this.stopRec();
     this.disconnectRemote();
   }
   persist() {
@@ -2177,9 +2815,8 @@ class Component extends DCLogic {
     if (!r || !r.data || r.busy || !this.state.isMaster) return;
     if (!window.confirm('Replace the board for everyone with this backup (' + r.count + ' prospects)? The current board is copied to a backup table first.')) return;
     this.setState({ mgRestore: { ...r, busy: true, error: '' } });
-    let pin = ''; try { pin = localStorage.getItem(MASTER_PIN_KEY) || ''; } catch (e) {}
     try {
-      const res = await fetch(API_BASE + '/restore', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Master-Pin': pin, 'X-Board-Version': String(RL.BOARD_VERSION) }, body: JSON.stringify({ data: r.data }) });
+      const res = await fetch(API_BASE + '/restore', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Board-Version': String(RL.BOARD_VERSION) }, body: JSON.stringify({ data: r.data }) });
       let j = {}; try { j = await res.json(); } catch (e) {}
       if (!res.ok || !j.ok) { this.setState({ mgRestore: { ...r, busy: false, error: j.error || ('Restore failed (' + res.status + ').') } }); return; }
       const restored = normShared(j.data || {});
@@ -2263,6 +2900,7 @@ class Component extends DCLogic {
       viewerName: sameName(s.viewerName, old) ? n : s.viewerName
     }));
     this.saved(n, 'Renamed from ' + old + ' everywhere.');
+    this.authFetch({ action: 'rename-user', from: old, to: n }).then(r => { if (!r.ok) this.showToast({ from: '⚠ Sign-in not renamed', verb: '', prospectBrand: n, text: r.j.error || 'Try again from Team.' }); this.loadTeamStatus(); }).catch(() => {});
   };
   saveEmail = (name) => {
     const v = this.state.emailDrafts[name];
@@ -2430,11 +3068,6 @@ class Component extends DCLogic {
   };
   toggleName = (str, name) => { const cur = this.namesOf(str); return (cur.some(n => sameName(n, name)) ? cur.filter(n => !sameName(n, name)) : [...cur, name]).join(', '); };
   setAssignNewText = (e) => this.setState({ assignNewText: e.target.value });
-  registerViewer = () => {
-    const v = this.state.viewerName.trim();
-    if (!v || sameName(v, 'You')) return;
-    this.setState(s => s.people.some(p => sameName(p.name, v)) ? null : { people: [...s.people, { name: v, email: '' }] });
-  };
   addMention = (name) => {
     const tag = '@' + name.split(' ')[0];
     this.setState(s => ({ newUpdateText: (s.newUpdateText.trim() ? s.newUpdateText.replace(/\s*$/, ' ') : '') + tag + ' ' }));
@@ -2477,12 +3110,10 @@ class Component extends DCLogic {
         try {
           const me = await this.gmailFn({ action: 'connect', code: r.code });
           const email = me.email;
-          const known = this.state.people.find(p => p.email && p.email.trim().toLowerCase() === email.toLowerCase());
-          const name = known ? known.name : (this.state.viewerName && !sameName(this.state.viewerName, 'You') ? this.state.viewerName : (me.name || email.split('@')[0]));
-          try { localStorage.setItem('atom-gmail', email); localStorage.setItem(VIEWER_KEY, name); } catch (e) {}
-          this.setState({ gmailEmail: email, viewerName: name });
-          this.setPersonEmail(name, email);
-          this.saved(name, 'Connected ' + email + ' — emails will now send automatically. No need to sign in again.');
+          try { localStorage.setItem('atom-gmail', email); } catch (e) {}
+          this.setState({ gmailEmail: email });
+          this.setPersonEmail(this.state.viewerName, email);
+          this.saved(this.state.viewerName, 'Connected ' + email + ' — emails will now send automatically. No need to sign in again.');
         } catch (e) {
           const msg = /no_refresh/.test(e.message) ? 'Google didn\'t grant lasting access. Remove "Atom Prospects" at myaccount.google.com/permissions and sign in again.' : e.message;
           this.showToast({ from: '⚠ Sign-in failed', verb: '', prospectBrand: '', text: msg });
@@ -2547,40 +3178,66 @@ class Component extends DCLogic {
     this.showToast({ from: 'Mail app opened', verb: 'for', prospectBrand: rcpts.map(r => r.name).join(', '), text: 'Press Send in your mail app. For automatic mail, add EmailJS keys.' });
     try { window.location.href = 'mailto:' + rcpts.map(r => r.email).join(',') + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(full); } catch (e) {}
   };
-  dropMaster = () => { try { localStorage.removeItem(MASTER_KEY); localStorage.removeItem(MASTER_PIN_KEY); } catch (e) {} this.setState({ isMaster: false }); };
+  dropMaster = async () => {
+    this.setState({ isMaster: false });
+    try { await this.authFetch({ action: 'drop-master' }); } catch (e) {}
+  };
   toggleMaster = () => {
     if (this.state.isMaster) this.dropMaster();
     else this.setState({ pinOpen: true, pinInput: '', pinError: '' });
   };
   closePin = () => this.setState({ pinOpen: false });
   setPinInput = (e) => this.setState({ pinInput: e.target.value, pinError: '' });
-  checkPin = async (pin) => {
-    const r = await fetch(API_BASE + '/master', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pin }) });
-    let j = {}; try { j = await r.json(); } catch (e) {}
-    return { ok: r.ok, status: r.status, error: j.error || '' };
-  };
   unlockMaster = async () => {
     const pin = this.state.pinInput;
     if (!pin || this.state.pinChecking) return;
     this.setState({ pinChecking: true, pinError: '' });
     try {
-      const r = await this.checkPin(pin);
-      if (r.ok) {
-        try { localStorage.setItem(MASTER_KEY, '1'); localStorage.setItem(MASTER_PIN_KEY, pin); } catch (e) {}
-        this.setState({ isMaster: true, pinOpen: false, pinInput: '', pinChecking: false });
-        return;
-      }
-      const msg = r.status === 401 ? 'Wrong PIN.' : r.status === 429 ? r.error : /master_not_configured/.test(r.error) ? 'MASTER_PIN isn\'t set on the server yet (Netlify → Environment variables, then redeploy).' : (r.error || 'Couldn\'t check the PIN.');
+      const r = await this.authFetch({ action: 'elevate', masterPin: pin });
+      if (r.ok) { this.setState({ isMaster: true, me: r.j.user || this.state.me, pinOpen: false, pinInput: '', pinChecking: false }); return; }
+      const err = r.j.error || '';
+      const msg = /master_not_configured/.test(err) ? 'MASTER_PIN isn\'t set on the server yet (Netlify → Environment variables, then redeploy).' : (err || 'Could not check the PIN (' + r.status + ').');
       this.setState({ pinError: msg, pinChecking: false });
     } catch (e) { this.setState({ pinError: 'Can\'t reach the server to check the PIN.', pinChecking: false }); }
   };
-  verifyStoredMaster = async () => {
-    let pin = ''; try { pin = localStorage.getItem(MASTER_PIN_KEY) || ''; } catch (e) {}
-    if (!pin) { this.dropMaster(); return; }
-    try { const r = await this.checkPin(pin); if (!r.ok && r.status !== 429 && r.status !== 0) this.dropMaster(); } catch (e) {}
-  };
   pinKey = (e) => { if (e.key === 'Enter') this.unlockMaster(); };
-  openTeam = () => this.setState({ teamOpen: true, newPerson: { name: '', email: '' } });
+  openTeam = () => { this.setState({ teamOpen: true, teamCode: null, newPerson: { name: '', email: '' } }); this.loadTeamStatus(); };
+  // Master: who has a PIN, and one-time codes for first sign-in or a forgotten PIN.
+  loadTeamStatus = async () => {
+    if (!this.state.isMaster) return;
+    this.setState({ teamStatusLoading: true, teamStatusError: '' });
+    try {
+      const r = await this.authFetch({ action: 'team-status' });
+      if (!r.ok) { this.setState({ teamStatusLoading: false, teamStatusError: r.j.error || 'Could not load PIN status (' + r.status + ').' }); return; }
+      const map = {};
+      (r.j.people || []).forEach(p => { map[p.name.trim().toLowerCase()] = p; });
+      this.setState({ teamStatus: map, teamStatusLoading: false });
+    } catch (e) { this.setState({ teamStatusLoading: false, teamStatusError: 'Cannot reach the server to load PIN status.' }); }
+  };
+  issueCode = async (name) => {
+    if (!this.state.isMaster || this.state.issuingFor) return;
+    const st = (this.state.teamStatus || {})[name.trim().toLowerCase()];
+    if (st && st.hasPin && !window.confirm('Reset ' + name + '\'s PIN? Their current PIN stops working and they are signed out on every device. You will get a one-time code to give them.')) return;
+    this.setState({ issuingFor: name, teamStatusError: '' });
+    try {
+      if (!this.state.people.some(p => sameName(p.name, name))) {
+        // Someone known only from an assignment: put them on the team list first, then wait for it to save.
+        this.setState(s => ({ people: [...s.people, { name, email: '' }] }));
+        await new Promise(res => setTimeout(res, 1500));
+      }
+      let r = await this.authFetch({ action: 'issue-code', name });
+      if (r.status === 404) { await new Promise(res => setTimeout(res, 2500)); r = await this.authFetch({ action: 'issue-code', name }); }
+      if (!r.ok) { this.setState({ issuingFor: null, teamStatusError: r.j.error || 'Could not create a code (' + r.status + ').' }); return; }
+      this.setState({ issuingFor: null, teamCode: { name: r.j.name, code: r.j.code, hours: r.j.expiresInHours } });
+      this.loadTeamStatus();
+    } catch (e) { this.setState({ issuingFor: null, teamStatusError: 'Cannot reach the server. No code was created.' }); }
+  };
+  copyTeamCode = () => {
+    const c = this.state.teamCode; if (!c) return;
+    const text = 'Your sign-in code for Work in Prospects: ' + c.code + ' (valid ' + c.hours + ' hours). Sign in with your name and this code, then choose your own PIN.';
+    try { navigator.clipboard.writeText(text); this.setState({ teamCode: { ...c, copied: true } }); } catch (e) {}
+  };
+  closeTeamCode = () => this.setState({ teamCode: null });
   closeTeam = () => {
     if (Object.keys(this.state.emailDrafts).length && !window.confirm('You have unsaved emails. Close without saving?')) return;
     this.setState({ teamOpen: false, emailDrafts: {} });
@@ -2603,7 +3260,8 @@ class Component extends DCLogic {
       nameDrafts: Object.fromEntries(Object.entries(s.nameDrafts || {}).filter(([k]) => !sameName(k, name))),
       prospects: s.prospects.map(p => { const na = strip(p.assignee || ''); return na === (p.assignee || '') ? p : { ...p, assignee: na, _u: now }; })
     }));
-    this.showToast && this.showToast({ from: 'Removed', verb: '', prospectBrand: name, text: 'Removed from team and unassigned.' });
+    this.showToast && this.showToast({ from: 'Removed', verb: '', prospectBrand: name, text: 'Removed from team and unassigned. Their sign-in no longer works.' });
+    this.authFetch({ action: 'remove-user', name }).then(() => this.loadTeamStatus()).catch(() => {});
   };
   setPersonEmail = (name, email) => this.setState(s => ({ people: s.people.some(p => sameName(p.name, name)) ? s.people.map(p => sameName(p.name, name) ? { ...p, email } : p) : [...s.people, { name, email }] }));
   setNewDeliverable = (e) => this.setState({ newDeliverable: e.target.value });
@@ -2645,7 +3303,61 @@ class Component extends DCLogic {
     if (r.error) { this.setState({ docError: r.error }); return; }
     this.setState(s => ({ docError: '', docDraft: { ...s.docDraft, name: '', url: '' } }));
   };
-  removeDoc = (id, i) => this.setState(s => ({ prospects: s.prospects.map(p => p.id === id ? { ...p, docs: p.docs.filter((d, j) => j !== i) } : p) }));
+  removeDoc = (id, i) => {
+    const p = this.state.prospects.find(x => x.id === id);
+    const doc = p && p.docs[i];
+    this.setState(s => ({ prospects: s.prospects.map(x => x.id === id ? { ...x, docs: x.docs.filter((d, j) => j !== i) } : x) }));
+    if (doc && doc.fileId) this.filesApi({ action: 'delete', fileId: doc.fileId }).catch(e => this.showToast({ from: '⚠ File not deleted', verb: '', prospectBrand: doc.name, text: e.message }));
+  };
+  // ---------- Attaching files (stored in Neon Object Storage; the browser uploads straight to it) ----------
+  filesApi = async (body) => {
+    const r = await fetch(API_BASE + '/files', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    let j = {}; try { j = await r.json(); } catch (e) {}
+    if (r.status === 401) this.onAuthLost('out');
+    if (!r.ok) { const err = new Error(j.message || j.error || ('HTTP ' + r.status)); err.status = r.status; throw err; }
+    return j;
+  };
+  attachFromDocs = (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    if (f && this.state.selectedId) this.uploadFile(this.state.selectedId, this.state.docDraft.type || 'Other', f, this.state.docDraft.name);
+  };
+  uploadFile = async (prospectId, type, file, label) => {
+    if (this.state.upload && this.state.upload.busy) return;
+    const fail = (msg) => this.setState({ upload: { name: file.name, pct: 0, error: msg, busy: false } });
+    const ext = (/\.([a-z0-9]{1,5})$/i.exec(file.name) || [])[1];
+    if (!ext || !FILE_EXTS.includes(ext.toLowerCase())) return fail('.' + (ext || '?') + ' files are not allowed. Use PDF, Word, PowerPoint, Keynote, Excel, images or ZIP.');
+    if (file.size <= 0) return fail('That file is empty.');
+    if (file.size > FILE_MAX_BYTES) return fail('That file is ' + fmtBytes(file.size) + '. The limit is ' + fmtBytes(FILE_MAX_BYTES) + ' — share a Drive link for bigger files.');
+    this.setState({ upload: { name: file.name, pct: 0, error: '', busy: true } });
+    try {
+      const start = await this.filesApi({ action: 'start', prospectId, name: file.name, size: file.size });
+      await new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        this._xhr = xhr;
+        xhr.open('PUT', start.uploadUrl);
+        Object.entries(start.headers || {}).forEach(([k, v]) => xhr.setRequestHeader(k, v));
+        xhr.upload.onprogress = (ev) => { if (ev.lengthComputable) this.setState(s => ({ upload: s.upload ? { ...s.upload, pct: Math.min(99, Math.round(ev.loaded / ev.total * 100)) } : s.upload })); };
+        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error('Storage refused the upload (' + xhr.status + ').')));
+        xhr.onerror = () => reject(new Error('The upload was interrupted. Check your connection and try again.'));
+        xhr.onabort = () => reject(Object.assign(new Error('Upload cancelled.'), { cancelled: true }));
+        xhr.send(file);
+      });
+      this._xhr = null;
+      const done = await this.filesApi({ action: 'finish', fileId: start.fileId });
+      const name = (String(label || '').trim() || done.file.name).slice(0, 200);
+      const doc = { type: type || 'Other', name, url: done.file.url, fileId: done.file.id, size: done.file.size, mime: done.file.mime,
+        note: (this.state.viewerName || 'You') + ' · ' + new Date().toLocaleDateString() + ' · ' + fmtBytes(done.file.size) };
+      this.setState(s => ({ prospects: s.prospects.map(p => p.id === prospectId ? { ...p, docs: [...toArr(p.docs), doc], lastUpdateLabel: 'Just now' } : p),
+        upload: { name, pct: 100, error: '', busy: false, done: true }, docDraft: { ...s.docDraft, name: '' } }));
+      this.saved(name, doc.type + ' file attached.');
+      clearTimeout(this._upTimer); this._upTimer = setTimeout(() => this.setState(s => (s.upload && s.upload.done ? { upload: null } : null)), 3500);
+    } catch (e) {
+      this._xhr = null;
+      if (e.cancelled) { this.setState({ upload: null }); return; }
+      fail(e.status === 503 ? 'File uploads are not set up yet. Paste a link instead, or ask Master to finish the storage setup.' : e.message);
+    }
+  };
+  cancelUpload = () => { if (this._xhr) this._xhr.abort(); else this.setState({ upload: null }); };
   notifyAssigned = (names, p, extra) => {
     const me = this.state.viewerName || 'You';
     const to = names.filter(n => !sameName(n, me));
@@ -2664,14 +3376,7 @@ class Component extends DCLogic {
     this.notifyAssigned(added, p);
   };
 
-  setViewerName = (e) => {
-    const v = e.target.value;
-    try { localStorage.setItem(VIEWER_KEY, v); } catch (err) {}
-    this.setState({ viewerName: v });
-    // Alerts are routed by name: keep this device's subscription under the current name.
-    clearTimeout(this._pushRenameTimer);
-    this._pushRenameTimer = setTimeout(() => { if (this.state.pushOn) this.registerPushOnServer().catch(() => {}); }, 1200);
-  };
+
   setSearch = (e) => this.setState({ search: e.target.value });
   setFilterAssignee = (e) => this.setState({ filterAssignee: e.target.value });
   setFilterPriority = (e) => this.setState({ filterPriority: e.target.value });
@@ -2757,90 +3462,37 @@ class Component extends DCLogic {
     this.setState(s => ({ prospects: s.prospects.map(p => p.id === id ? { ...p, [field]: value } : p) }));
   };
 
-  // ---------- Deal rules (rules.js): qualification, probability inside each prospect, stage gates ----------
+  // ---------- Deal rules (rules.js): qualification and probability come from what is filled in; stage gates ----------
   mergedProspect = (id) => {
     const p = this.state.prospects.find(x => x.id === id);
     if (!p) return null;
     return id === this.state.selectedId ? { ...p, ...this.state.edits } : p;
   };
-  gateBlank = () => ({ note: '', reason: '', fields: {}, comp: { name: '', notes: '' }, doc: { name: '', url: '' }, error: '' });
-  // Board stage change: Qualified to leave New, 100% for Won. Otherwise the gate form opens.
+  gateBlank = () => ({ fields: {}, comp: { name: '', notes: '' }, doc: { name: '', url: '' }, error: '' });
+  // Board stage change: Qualified to leave New, 100% for Won. Otherwise a form opens to fill in what is missing.
   setStage = (id, stage) => {
     const raw = this.state.prospects.find(x => x.id === id);
     if (!raw || raw.stage === stage) return;
     if (!this.canEdit(raw)) return;
     const c = RL.canMoveStage(this.mergedProspect(id), stage, this.state.stages);
     if (c.ok) { this.applyStage(id, stage); return; }
-    this.setState({ gate: { ...this.gateBlank(), id, mode: 'stage', stage, target: c.needs100 ? 'p100' : 'p10', reasons: c.reasons } });
+    this.setState({ gate: { ...this.gateBlank(), id, stage, target: c.needs100 ? 'p100' : 'p10', reasons: c.reasons } });
   };
   applyStage = (id, stage) => {
     { const sp = this.state.prospects.find(x => x.id === id); if (sp && sp.stage !== stage) this.saved(sp.brand, 'Moved to ' + stage + '.'); }
     this.setState(s => ({
       prospects: s.prospects.map(p => {
         if (p.id !== id || p.stage === stage) return p;
-        return { ...p, stage, lastUpdateLabel: 'Just now', updates: [...p.updates, { author: 'System', date: 'Just now', text: 'Moved from ' + p.stage + ' to ' + stage + '.', system: true }] };
+        return { ...p, stage, lastUpdateLabel: 'Just now', updates: [{ author: 'System', date: 'Just now', text: 'Moved from ' + p.stage + ' to ' + stage + '.', system: true }, ...toArr(p.updates)] };
       })
     }));
-  };
-  // Probability inside the prospect: 'none' (unqualified) or 'p10'…'p100'.
-  requestProb = (id, target) => {
-    const raw = this.state.prospects.find(x => x.id === id);
-    if (!raw) return;
-    const p = this.mergedProspect(id);
-    if (!this.canEdit(raw)) { this.setState({ gate: { ...this.gateBlank(), id, target, mode: 'forward' } }); return; }
-    const r = RL.canSetProbability(p, target);
-    if (r.same) return;
-    if (r.ok && !r.needsNote) { this.commitProb(id, target, {}); return; }
-    this.setState({ gate: { ...this.gateBlank(), id, target, mode: r.backward ? 'back' : 'forward' } });
-  };
-  commitProb = (id, target, opts) => {
-    opts = opts || {};
-    const pm = this.mergedProspect(id);
-    if (!pm) return false;
-    const fields = opts.fields || {};
-    const probe = { ...pm, ...fields };
-    const r = RL.canSetProbability(probe, target);
-    const reason = String(opts.reason || '').trim(), note = String(opts.note || '').trim();
-    const gateErr = (msg) => { this.setState(s => ({ gate: s.gate ? { ...s.gate, error: msg } : s.gate })); return false; };
-    if (r.backward && !note) return gateErr('Add a one-line note for the team.');
-    if (!r.ok && !(reason && this.state.isMaster)) return gateErr('Still missing: ' + r.missing.map(m => m.label).join(', ') + '.');
-    const nextQual = target === 'none' ? 'unqualified' : 'qualified';
-    const errs = RL.validateProspect({ ...probe, qualification: nextQual, probability: target === 'none' ? null : target });
-    if (errs.length) return gateErr(errs[0]);
-    if (id === this.state.selectedId && Object.keys(this.state.edits).length && !this.applyEdits(id, true)) return gateErr('Fix the unsaved changes in this prospect first (see the Details tab).');
-    const me = this.state.viewerName || 'You', now = Date.now();
-    const from = RL.probOf(pm) || 'none';
-    const label = RL.probLabel(from === 'none' ? null : from) + ' → ' + RL.probLabel(target === 'none' ? null : target);
-    const entry = { from, to: target, by: me, at: now, note };
-    if (!r.ok && reason) { entry.override = true; entry.overrideReason = reason; }
-    const sysText = me + ' set probability ' + label + (note ? ' · ' + note : '') + (entry.override ? ' · Master override: ' + reason : '') + '.';
-    this.setState(s => ({
-      gate: null,
-      prospects: s.prospects.map(x => {
-        if (x.id !== id) return x;
-        const y = { ...x, ...fields };
-        return { ...y, qualification: nextQual, probability: target === 'none' ? null : target,
-          qualifiedAt: nextQual === 'qualified' ? (y.qualification === 'qualified' && y.qualifiedAt ? y.qualifiedAt : now) : null,
-          lastUpdateLabel: 'Just now', probHistory: [...toArr(y.probHistory), entry],
-          updates: [...toArr(y.updates), { author: 'System', date: 'Just now', text: sysText, system: true }] };
-      })
-    }));
-    this.saved(pm.brand, 'Probability ' + label + (entry.override ? ' (Master override)' : '') + (note ? ' — ' + note : '') + '.');
-    this.notifyStage(this.namesOf(pm.assignee), pm, 'Probability ' + label + (note ? ' — ' + note : '') + (entry.override ? ' (Master override: ' + reason + ')' : ''));
-    return true;
-  };
-  notifyStage = (names, p, text) => {
-    const me = this.state.viewerName || 'You';
-    const to = names.filter(n => !sameName(n, me));
-    if (!to.length) return;
-    const now = Date.now();
-    const ns = to.map((name, i) => ({ id: now + '-s' + i + '-' + Math.random().toString(36).slice(2, 7), kind: 'stage', to: name, from: me, prospectId: p.id, prospectBrand: p.brand, text, ts: now, read: false }));
-    ns.forEach(n => this._seen && this._seen.add(n.id));
-    this.setState(s => ({ notifications: [...ns, ...s.notifications] }));
-    this.pushNotify(to, me + ' updated ' + p.brand, text, p.id);
   };
   setGate = (patch) => this.setState(s => ({ gate: s.gate ? { ...s.gate, ...patch, error: '' } : s.gate }));
   setGateField = (k, v) => this.setState(s => ({ gate: s.gate ? { ...s.gate, fields: { ...s.gate.fields, [k]: v }, error: '' } : s.gate }));
+  gateAttachFile = (type) => (e) => {
+    const f = e.target.files && e.target.files[0]; e.target.value = '';
+    const g = this.state.gate; if (f && g) this.uploadFile(g.id, type, f, g.doc.name);
+  };
   gateAddDoc = (type) => {
     const g = this.state.gate; if (!g) return;
     const r = this.attachLink(g.id, type, g.doc.name, g.doc.url);
@@ -2849,14 +3501,17 @@ class Component extends DCLogic {
   };
   gateConfirm = () => {
     const g = this.state.gate; if (!g) return;
-    if (g.mode === 'back') { this.commitProb(g.id, g.target, { note: g.note }); return; }
-    if (g.mode === 'stage') {
-      const pm = this.mergedProspect(g.id);
-      const already = pm && RL.probOf({ ...pm, ...g.fields }) && RL.canSetProbability({ ...pm, ...g.fields }, g.target).same;
-      if (already || this.commitProb(g.id, g.target, { fields: g.fields, reason: g.reason })) { this.setState({ gate: null }); this.applyStage(g.id, g.stage); }
-      return;
-    }
-    this.commitProb(g.id, g.target, { fields: g.fields, reason: g.reason });
+    const raw = this.state.prospects.find(x => x.id === g.id);
+    if (!raw || !this.canEdit(raw)) { this.setState({ gate: null }); return; }
+    const probe = { ...this.mergedProspect(g.id), ...g.fields };
+    const c = RL.canMoveStage(probe, g.stage, this.state.stages);
+    const fail = (msg) => this.setState(s => ({ gate: s.gate ? { ...s.gate, error: msg } : s.gate }));
+    if (!c.ok) { fail(c.reasons.map(r => r.label).join('. ') + '.'); return; }
+    if (g.id === this.state.selectedId && Object.keys(this.state.edits).length && !this.applyEdits(g.id, true)) { fail('Fix the unsaved changes in this prospect first (see the Details tab).'); return; }
+    const errs = RL.validateProspect(RL.withDerived({ ...raw, ...g.fields }));
+    if (errs.length) { fail(errs[0]); return; }
+    this.setState(s => ({ gate: null, prospects: s.prospects.map(x => x.id === g.id ? { ...x, ...g.fields } : x) }));
+    this.applyStage(g.id, g.stage);
   };
   // The gates depend on these doc types (Brief to qualify, Contract for 100%, Script at 90%).
   ensureDocTypes() {
@@ -2922,6 +3577,56 @@ class Component extends DCLogic {
     this.saved(gone ? gone.brand : 'Prospect', 'deleted');
   };
 
+  voiceVals() {
+    const s = this.state, v = s.voice;
+    if (!v) return {};
+    const p = s.prospects.find(x => x.id === v.id) || { brand: '' };
+    const qid = v.queue[v.i], q = VOICE_QS[qid] || {};
+    const prob = RL.probOf(p);
+    const n = v.queue.length, mode = v.mode, hasSR = !!speechRecognition();
+    const lvl = RL.PROB_KEYS.find(k => RL.REQUIREMENTS[k].some(r => r.id === qid));
+    const nx = RL.nextProbStep(p);
+    const docReq = mode === 'done' && nx ? nx.checks.find(c => !c.ok && (c.id === 'briefDoc' || c.id === 'contractDoc')) : null;
+    const val = v.value;
+    const accent = this.props.accent || '#2547f4';
+    const on = (x) => ({ background: x ? accent : '#fff', color: x ? '#fff' : '#14161c', borderColor: x ? accent : '#d3d6e0' });
+    const plabel = (k) => (k ? RL.probLabel(k) : '0%');
+    return {
+      brand: p.brand, prob: plabel(prob), probStyle: prob === 'p90' || prob === 'p100' ? { background: '#1f7a50' } : null,
+      asking: mode !== 'done', done: mode === 'done',
+      qNum: Math.min(v.i + 1, n), qTotal: n, nextGoal: lvl ? 'Counts for ' + RL.probLabel(lvl) : '',
+      progressStyle: { width: Math.round(((v.i + (mode === 'review' ? 1 : 0.35)) / Math.max(n, 1)) * 100) + '%' },
+      question: q.q || '', hint: q.hint || '', fieldLabel: q.label || '',
+      isIdle: mode === 'idle', isListening: mode === 'listening', notListening: mode !== 'listening', isReview: mode === 'review',
+      heard: v.heard || '', hasHeard: !!v.heard && mode === 'review',
+      isText: q.kind === 'text', isShort: q.kind === 'short', isDate: q.kind === 'date', isYesNo: q.kind === 'yesno', isComp: q.kind === 'competitors',
+      textValue: typeof val === 'string' ? val : '', onText: (e) => this.setVoice({ value: e.target.value, error: '' }),
+      dateValue: typeof val === 'string' ? val : '', onDate: (e) => this.setVoice({ value: e.target.value, error: '' }),
+      yesStyle: on(val === true), noStyle: on(val === false),
+      pickYes: () => this.setVoice({ value: true, error: '' }), pickNo: () => this.setVoice({ value: false, error: '' }),
+      yesPressed: val === true ? 'true' : 'false', noPressed: val === false ? 'true' : 'false',
+      compNames: val && typeof val === 'object' ? val.names || '' : '', compUnknown: !!(val && typeof val === 'object' && val.unknown),
+      onCompNames: (e) => { const x = e.target.value; this.setState(st => (st.voice ? { voice: { ...st.voice, value: { ...(st.voice.value || {}), names: x, unknown: x.trim() ? false : !!(st.voice.value && st.voice.value.unknown) }, error: '' } } : null)); },
+      onCompUnknown: (e) => { const c = !!e.target.checked; this.setState(st => (st.voice ? { voice: { ...st.voice, value: { ...(st.voice.value || {}), unknown: c }, error: '' } } : null)); },
+      micTap: this.voiceMic, micLabel: mode === 'listening' ? 'Stop listening' : 'Start speaking',
+      micCaption: mode === 'listening' ? 'Listening… tap to stop' : mode === 'review' ? 'Tap to say it again' : 'Tap to speak',
+      micStyle: { background: mode === 'listening' ? '#b42335' : accent },
+      showMic: hasSR, showTypeInstead: hasSR && mode === 'idle', typeInstead: this.voiceType,
+      hasError: !!v.error, error: v.error || '',
+      skip: this.voiceSkip, save: this.voiceSave, saveDisabled: mode !== 'review', saveStyle: { background: mode === 'review' ? accent : '#a9b4ee' },
+      footNote: hasSR ? 'Uses your phone\'s own speech-to-text. Free on iPhone and Android.' : 'Tip: tap the box, then the mic on your keyboard to dictate.',
+      doneTitle: v.saved.length ? v.saved.length + (v.saved.length === 1 ? ' answer saved' : ' answers saved') : (n ? 'Nothing saved' : 'Nothing to ask'),
+      doneIntro: v.saved.length ? '' : (n ? 'You skipped every question. Nothing changed.' : 'All the questions that can be answered by voice are already filled in.'),
+      hasDoneIntro: !v.saved.length,
+      probChange: plabel(v.startProb) + ' → ' + plabel(prob) + (prob ? ' · ' + RL.probInfo(prob).name : ''),
+      saved: v.saved.map((x, i) => ({ key: i, label: x.label, text: x.text })), hasSaved: v.saved.length > 0,
+      hasNextStep: !!nx, nextTitle: nx ? 'To reach ' + nx.label : '', nextText: nx ? nx.checks.filter(c => !c.ok).map(c => c.label).join('; ') : '',
+      needsDoc: !!docReq, docLabel: docReq ? 'Add the ' + (docReq.id === 'contractDoc' ? 'Contract' : 'Brief') + ' in Docs' : '',
+      goDocs: () => { const type = docReq && docReq.id === 'contractDoc' ? 'Contract' : 'Brief'; this.stopRec(); this.setState(st => ({ voice: null, drawerTab: 'docs', docError: '', docDraft: { ...st.docDraft, type } })); },
+      backCls: docReq ? 'vf-skip vf-done-btn' : 'vf-save vf-done-btn vf-primary',
+      close: this.closeVoice
+    };
+  }
   renderVals() {
     if (!this._inited) setTimeout(() => this.init(), 0);
     else setTimeout(() => this.maybePersist(), 0);
@@ -3184,7 +3889,9 @@ class Component extends DCLogic {
         const merged = { ...rawSelected, ...ed };
         const prob = RL.probOf(merged);
         const pIdx = prob ? RL.PROB_KEYS.indexOf(prob) : -1;
-        const qualCheck = RL.canSetProbability({ ...merged, qualification: 'unqualified', probability: null }, 'p10');
+        const qualChecks = RL.REQUIREMENTS.p10.map(r => ({ label: r.label, ok: !!r.test(merged) }));
+        const savedProb = RL.probOf(rawSelected);
+        const unsaved = Object.keys(ed).length > 0 && prob !== savedProb;
         const brief = RL.firstDoc(merged, 'Brief');
         const nx = RL.nextProbStep(merged);
         const dv = RL.dealValue(merged);
@@ -3195,24 +3902,22 @@ class Component extends DCLogic {
         const wonStage = s.stages.find(st => RL.isWonStage(st)) || 'Won';
         const lc = (v) => String(v || '').trim().toLowerCase();
         Object.assign(selected, {
-          isUnqualified: !RL.isQualified(merged), canUnqualify: RL.isQualified(merged) && canEdit,
-          unqualify: () => this.requestProb(rid, 'none'),
           qualLabel: RL.isQualified(merged) ? 'Qualified' : 'Unqualified', qualStyle: RL.isQualified(merged) ? { background: '#e3f3ea', color: '#1b6b45' } : { background: '#eceef3', color: '#3d414b' },
           qualMeta: RL.isQualified(merged) ? (rawSelected.qualifiedAt ? 'since ' + fmtDate(rawSelected.qualifiedAt) : '') : 'Needs an intent call and a Brief link before it can leave ' + (s.stages[0] || 'New') + '.',
           intentCallDate: (ed.intentCallDate !== undefined ? ed.intentCallDate : rawSelected.intentCallDate) || '', onIntentCallDate: on('intentCallDate'),
           hasBriefDoc: !!brief, noBriefDoc: !brief, briefHref: brief && brief.url ? brief.url : undefined, briefName: brief ? brief.name : '',
           goAddBrief: () => this.setState(st2 => ({ drawerTab: 'docs', docError: '', docDraft: { ...st2.docDraft, type: 'Brief' } })),
-          qualifyDisabled: !canEdit || !qualCheck.ok,
-          qualifyHint: !canEdit ? 'View only' : (qualCheck.ok ? 'Ready — sets probability to 10%.' : 'Missing: ' + qualCheck.missing.map(m => m.label.toLowerCase()).join(' and ') + '.'),
-          markQualified: () => this.requestProb(rid, 'p10'),
+          qualifyHint: prob ? 'Qualified automatically: intent call date and Brief link are in.' : 'Qualifies automatically (10%) once both are in. Still missing: ' + qualChecks.filter(c => !c.ok).map(c => c.label.toLowerCase()).join(' and ') + '.',
           probText: prob ? RL.probLabel(prob) + ' · ' + RL.probInfo(prob).name : 'Not qualified yet',
-          weightText: prob ? (dv ? 'Weighted ' + RL.formatINR(RL.weightedValue(merged)) + ' of ' + RL.formatINR(dv) : 'Add a deal value (e.g. 12L) to see the weighted value') : 'Qualify it to start the probability at 10%.',
-          rungs: RL.PROBS.map((g, i) => ({ label: g.label, name: g.name, need: g.need, current: g.key === prob, disabled: !canEdit,
-            onClick: () => this.requestProb(rid, g.key),
+          weightText: prob ? (dv ? 'Weighted ' + RL.formatINR(RL.weightedValue(merged)) + ' of ' + RL.formatINR(dv) : 'Add a deal value (e.g. 12L) to see the weighted value') : 'Add the intent call date and Brief link to start at 10%.',
+          autoHint: unsaved ? 'Becomes ' + RL.probLabel(prob) + ' when you save these changes.' : 'Probability moves by itself as the details below are filled in.',
+          rungs: RL.PROBS.map((g, i) => ({ label: g.label, name: g.name, need: g.need, ariaCurrent: g.key === prob ? 'step' : 'false',
             style: g.key === prob ? { background: g.key === 'p100' ? '#1f7a50' : accent, borderColor: g.key === 'p100' ? '#1f7a50' : accent, color: '#fff' } : (i < pIdx ? { background: hexToRgba(accent, 0.07), borderColor: hexToRgba(accent, 0.3) } : null) })),
           hasNext: !!nx, nextTitle: nx ? (prob ? 'To reach ' + nx.label : 'To qualify (starts at 10%)') : '',
           nextChecks: nx ? nx.checks.map(c => ({ label: c.label, cls: 'check ' + (c.ok ? 'check-ok' : 'check-no'), icon: c.ok ? '✓' : '' })) : [],
           canMarkWon: prob === 'p100' && !RL.isWonStage(rawSelected.stage) && canEdit, wonStage, markWon: () => this.setStage(rid, wonStage),
+          canVoice: canEdit && this.voiceQueue(merged).length > 0, openVoice: this.openVoice,
+          voiceCount: (() => { const k = this.voiceQueue(merged).length; return k + (k === 1 ? ' question' : ' questions'); })(),
           engagementNote: (ed.engagementNote !== undefined ? ed.engagementNote : rawSelected.engagementNote) || '', onEngagementNote: on('engagementNote'),
           decisionMaker: (ed.decisionMaker !== undefined ? ed.decisionMaker : rawSelected.decisionMaker) || '', onDecisionMaker: on('decisionMaker'),
           scriptApproved: (ed.scriptApproved !== undefined ? ed.scriptApproved : rawSelected.scriptApproved) === true, onScriptApproved: onCheck('scriptApproved'),
@@ -3245,7 +3950,7 @@ class Component extends DCLogic {
       }
     }
 
-    // Gate form: probability steps, moving back, and blocked stage moves
+    // Gate form: a stage move that needs more filled in first
     let gate = null;
     if (s.gate) {
       const g = s.gate;
@@ -3259,29 +3964,24 @@ class Component extends DCLogic {
         const fv = (k) => g.fields[k] !== undefined ? g.fields[k] : base[k];
         const common = { close, error: g.error, hasError: !!g.error, note: g.note, onNote: (e) => this.setGate({ note: e.target.value }),
           noteKey: (e) => { if (e.key === 'Enter') this.gateConfirm(); }, confirm: this.gateConfirm, ownerLabel: raw.assignee || raw.createdBy || 'The owner', viewOnly, canAct: !viewOnly };
-        if (g.mode === 'back') {
-          gate = { ...common, title: (g.target === 'none' ? 'Mark ' + raw.brand + ' as unqualified' : 'Move ' + raw.brand + ' back to ' + RL.probLabel(g.target)),
-            sub: 'Moving back is always allowed. Add a one-line note — it goes into the history and the updates thread.',
-            isForward: false, wantsNote: true, noteLabel: 'Why?', notePlaceholder: 'e.g. Client paused the campaign review',
-            confirmLabel: g.target === 'none' ? 'Mark as unqualified' : 'Move to ' + RL.probLabel(g.target), confirmDisabled: !String(g.note || '').trim() };
-        } else {
+        {
           const r = RL.canSetProbability(probe, g.target);
           const miss = (id) => r.missing.some(m => m.id === id);
           const gComps = toArr(fv('competitors'));
           const docType = miss('briefDoc') ? 'Brief' : 'Contract';
-          const canOverride = !viewOnly && !r.ok && s.isMaster;
-          const isStage = g.mode === 'stage';
-          const qualifying = !RL.probOf(base) && g.target === 'p10';
+          const canOverride = false;
+          const isStage = true;
+          const qualifying = false;
           gate = { ...common,
-            title: isStage ? 'Move ' + raw.brand + ' to ' + g.stage : (qualifying ? 'Qualify ' + raw.brand : 'Move ' + raw.brand + ' to ' + RL.probLabel(g.target)),
-            sub: viewOnly ? 'What this deal needs before it can move:' : isStage ? toArr(g.reasons).map(x => x.label).join('. ') + '. Fill in what\'s missing below' + (s.isMaster ? ', or override with a reason.' : '.') : (r.ok ? 'Every requirement is met.' : 'These must be true before a deal reaches ' + RL.probLabel(g.target) + '. Fill them in here' + (s.isMaster ? ', or override with a reason.' : '.')),
+            title: 'Move ' + raw.brand + ' to ' + g.stage,
+            sub: viewOnly ? 'What this deal needs before it can move:' : toArr(g.reasons).map(x => x.label).join('. ') + '. Fill in what is missing below. Probability updates itself from these details.',
             isForward: true, wantsNote: false, canFill: !viewOnly,
             checks: r.checks.map(c => ({ label: c.label + (r.checks.some(x => x.stage !== c.stage) ? ' (' + RL.probLabel(c.stage) + ')' : ''), cls: 'check ' + (c.ok ? 'check-ok' : 'check-no'), icon: c.ok ? '✓' : '' })),
             needIntent: miss('intentCallDate') || g.fields.intentCallDate !== undefined, intentCallDate: fv('intentCallDate') || '', onIntent: (e) => this.setGateField('intentCallDate', e.target.value),
             showDoc: miss('briefDoc') || miss('contractDoc'), docType, docName: g.doc.name, docUrl: g.doc.url,
             onDocName: (e) => { const v = e.target.value; this.setGate({ doc: { ...this.state.gate.doc, name: v } }); },
             onDocUrl: (e) => { const v = e.target.value; this.setGate({ doc: { ...this.state.gate.doc, url: v } }); },
-            docBtnLabel: 'Add ' + docType + ' link', addDoc: () => this.gateAddDoc(docType),
+            docBtnLabel: 'Add ' + docType + ' link', addDoc: () => this.gateAddDoc(docType), attachFile: this.gateAttachFile(docType),
             needEngagement: miss('engagementNote') || g.fields.engagementNote !== undefined, engagementNote: fv('engagementNote') || '', onEngagement: (e) => this.setGateField('engagementNote', e.target.value),
             needDiff: miss('differentiator') || g.fields.differentiator !== undefined, differentiator: fv('differentiator') || '', onDiff: (e) => this.setGateField('differentiator', e.target.value),
             needCompetitors: miss('competitors') || g.fields.competitors !== undefined || g.fields.competitorsUnknown !== undefined,
@@ -3299,8 +3999,8 @@ class Component extends DCLogic {
             needConfirmation: miss('confirmationNote') || g.fields.confirmationNote !== undefined, confirmationNote: fv('confirmationNote') || '', onConfirmation: (e) => this.setGateField('confirmationNote', e.target.value),
             canOverride, reason: g.reason, onReason: (e) => this.setGate({ reason: e.target.value }),
             needMasterHint: !viewOnly && !r.ok && !s.isMaster,
-            confirmLabel: (!r.ok && canOverride) ? 'Override and move' : isStage ? (g.target === 'p100' ? 'Set 100% and move to ' + g.stage : 'Qualify and move to ' + g.stage) : (qualifying ? 'Mark as qualified' : 'Move to ' + RL.probLabel(g.target)),
-            confirmDisabled: !(r.ok || (canOverride && String(g.reason || '').trim())) };
+            confirmLabel: r.ok ? 'Save and move to ' + g.stage : 'Fill in the missing items',
+            confirmDisabled: !r.ok };
         }
       }
     }
@@ -3345,7 +4045,6 @@ class Component extends DCLogic {
       knobStyle: s.pushOn ? { transform: 'translateX(20px)' } : null,
       enableAlerts: this.enableAlerts,
       viewerFirst: (s.viewerName || 'you').split(' ')[0],
-      registerViewer: this.registerViewer,
       showInstall: !s.isStandalone, installApp: this.installApp,
       selectAllStages: () => this.setState({ mStage: '__all' }),
       allTabStyle: s.mStage === '__all' ? { background: accent, borderColor: accent, color: '#fff' } : null,
@@ -3414,7 +4113,6 @@ class Component extends DCLogic {
       toast: s.toast,
       openToast: () => s.toast && this.openNotif(s.toast),
       viewerName: s.viewerName,
-      setViewerName: this.setViewerName,
       search: s.search,
       setSearch: this.setSearch,
       filterAssignee: s.filterAssignee,
@@ -3535,18 +4233,67 @@ class Component extends DCLogic {
       teamOpen: s.teamOpen, openTeam: this.openTeam, closeTeam: this.closeTeam,
       teamRows: this.peopleList().map(name => {
         const canEditEmail = s.isMaster || sameName(name, s.viewerName);
+        const ps = (s.teamStatus || {})[name.trim().toLowerCase()];
+        const fmtD = (iso) => { try { return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); } catch (e) { return ''; } };
+        const pinStatus = !ps ? 'No sign-in yet' : ps.locked ? 'Locked after wrong PINs' : ps.hasPin ? 'PIN set ' + fmtD(ps.pinSetAt) + (ps.lastLogin ? ' · last in ' + fmtD(ps.lastLogin) : '') + (ps.claude ? ' · Claude connected' : '') : ps.codePending ? 'Code given ' + fmtD(ps.codeIssuedAt) + ', not used yet' : 'No PIN yet';
+        const pinStatusCls = 'pin-status ' + (!ps || (!ps.hasPin && !ps.codePending) ? 'pin-none' : ps.locked ? 'pin-locked' : ps.hasPin ? 'pin-ok' : 'pin-wait');
         const draft = s.emailDrafts[name]; const dirtyE = draft !== undefined && draft.trim() !== this.emailOf(name);
-        return { name, email: draft !== undefined ? draft : this.emailOf(name), canSave: canEditEmail, clean: !dirtyE, saveLabel: dirtyE ? 'Save' : (this.emailOf(name) ? '✓ Saved' : 'Save'),
+        return { name, pinStatus, pinStatusCls, pinBtnLabel: s.issuingFor === name ? 'Creating…' : (ps && ps.hasPin ? 'Reset PIN' : 'Get setup code'), issueCode: () => this.issueCode(name), pinBusy: !!s.issuingFor,
+          email: draft !== undefined ? draft : this.emailOf(name), canSave: canEditEmail, clean: !dirtyE, saveLabel: dirtyE ? 'Save' : (this.emailOf(name) ? '✓ Saved' : 'Save'),
           onKey: (e) => { if (e.key === 'Enter') this.saveEmail(name); }, save: () => this.saveEmail(name), emailLocked: !canEditEmail,
           nameValue: s.nameDrafts[name] !== undefined ? s.nameDrafts[name] : name,
           onName: (e) => { const v = e.target.value; this.setState(st => ({ nameDrafts: { ...st.nameDrafts, [name]: v } })); },
           commitName: () => this.renamePerson(name), nameKey: (e) => { if (e.key === 'Enter') e.target.blur(); }, canRemove: s.isMaster, youLabel: sameName(name, s.viewerName) ? '(you)' : '', onEmail: (e) => { const v = e.target.value; this.setState(st => ({ emailDrafts: { ...st.emailDrafts, [name]: v } })); }, remove: () => this.removePerson(name) };
       }),
       teamEmpty: this.peopleList().length === 0,
+      showAuth: s.auth !== 'ok', authChecking: s.auth === 'checking', authSignedOut: s.auth === 'signed-out', authSetPin: s.auth === 'set-pin',
+      login: s.login, setLoginName: this.setLoginName, setLoginPin: this.setLoginPin, loginKey: this.loginKey, doLogin: this.doLogin,
+      loginBusy: !!s.login.busy, loginBtnLabel: s.login.busy ? 'Signing in…' : 'Sign in', hasAuthError: !!s.authError, authError: s.authError,
+      loginHelp: 'First time, or forgot your PIN? Ask Master for a one-time code and enter it as your PIN.',
+      setPinIntro: 'Signed in as ' + (s.me ? s.me.name : '') + ' with a one-time code. Choose the PIN you will use from now on. Master cannot see it.',
+      pinForm: s.pinForm, setPinCurrent: this.setPinField('current'), setPinNext: this.setPinField('next'), setPinConfirm: this.setPinField('confirm'),
+      pinFormKey: this.pinFormKey, savePin: this.savePin, savePinLabel: s.pinForm.busy ? 'Saving…' : 'Save PIN', hasPinFormError: !!s.pinForm.error,
+      claudeOpen: s.claudeOpen, openClaude: this.openClaude, closeClaude: this.closeClaude, copyMcpUrl: this.copyMcpUrl, mcpUrl: this.mcpUrl(),
+      voiceOpen: !!s.voice, voice: this.voiceVals(),
+      myPinOpen: s.myPinOpen, openMyPin: this.openMyPin, closeMyPin: this.closeMyPin, signOut: this.signOut, meHasPin: !!(s.me && s.me.hasPin),
+      myPinIntro: 'Signed in as ' + s.viewerName + '. ' + (s.me && s.me.hasPin ? 'Changing your PIN signs you out on your other devices.' : 'You signed in with the Master PIN and have no personal PIN yet. Set one now.'),
+      todoDraft: s.todoDraft, setTodoText: this.setTodoText, setTodoDue: this.setTodoDue, todoKey: this.todoKey, addTodo: this.addTodo,
+      toggleDoneTodos: this.toggleDoneTodos, clearDoneTodos: this.clearDoneTodos,
+      todo: (() => {
+        const today = new Date(); today.setHours(0, 0, 0, 0);
+        const dayMs = 86400000;
+        const fmt = (d) => { try { return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short' }); } catch (e) { return d; } };
+        const shape = (t) => {
+          let dueLabel = '', dueCls = 'todo-due';
+          if (t.due) {
+            const diff = Math.round((new Date(t.due + 'T00:00:00') - today) / dayMs);
+            dueLabel = diff < 0 ? 'Overdue · ' + fmt(t.due) : diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : fmt(t.due);
+            if (!t.done) dueCls = diff < 0 ? 'todo-due-late' : diff <= 1 ? 'todo-due-soon' : 'todo-due';
+          }
+          return { id: t.id, text: t.text, done: !!t.done, dueLabel, dueCls, toggle: () => this.toggleTodo(t.id), remove: () => this.removeTodo(t.id) };
+        };
+        const open = s.todos.filter(t => !t.done).sort((a, b) => (a.due || '9999') < (b.due || '9999') ? -1 : (a.due || '9999') > (b.due || '9999') ? 1 : String(a.createdAt).localeCompare(String(b.createdAt)));
+        const done = s.todos.filter(t => t.done).sort((a, b) => String(b.doneAt || '').localeCompare(String(a.doneAt || '')));
+        return { open: open.map(shape), done: done.map(shape), openCount: open.length, hasDone: done.length > 0, showDone: s.showDoneTodos,
+          doneToggleLabel: (s.showDoneTodos ? 'Hide done' : 'Show done') + ' (' + done.length + ')', empty: !s.todosLoading && open.length === 0,
+          loading: s.todosLoading, adding: s.todoAdding, addLabel: s.todoAdding ? 'Adding…' : 'Add', hasError: !!s.todosError, error: s.todosError };
+      })(),
+      teamIntro: s.isMaster ? 'Everyone signs in with their own PIN. For a new person or a forgotten PIN, create a one-time code and give it to them: they sign in with it and choose a new PIN.' : 'People here can be tagged and assigned. Add an email so they are notified by mail.',
+      hasTeamCode: !!s.teamCode, teamCodeFor: s.teamCode ? 'One-time code for ' + s.teamCode.name : '', teamCodeValue: s.teamCode ? s.teamCode.code : '',
+      teamCodeHelp: s.teamCode ? 'Valid for ' + s.teamCode.hours + ' hours and works once. It is shown only now, so pass it on before closing. They sign in with their name and this code, then choose their own PIN.' : '',
+      teamCodeCopyLabel: s.teamCode && s.teamCode.copied ? '✓ Copied message' : 'Copy message', copyTeamCode: this.copyTeamCode, closeTeamCode: this.closeTeamCode,
+      hasTeamStatusError: !!s.teamStatusError, teamStatusError: s.teamStatusError || '',
       newPerson: s.newPerson, setNewPersonName: this.setNewPersonName, setNewPersonEmail: this.setNewPersonEmail, addPerson: this.addPerson,
       newDeliverable: s.newDeliverable, setNewDeliverable: this.setNewDeliverable, deliverableKey: this.deliverableKey, addDeliverable: this.addDeliverable,
       docDraft: s.docDraft, setDocType: this.setDocType, setDocName: this.setDocName, setDocUrl: this.setDocUrl, addDoc: this.addDoc,
       docUrlKey: (e) => { if (e.key === 'Enter') this.addDoc(); },
+      attachFromDocs: this.attachFromDocs, cancelUpload: this.cancelUpload,
+      fileAccept: FILE_EXTS.map(x => '.' + x).join(','),
+      fileHint: 'Attach PDF, Word, PowerPoint, Keynote, Excel, images or ZIP, up to 25 MB, or paste a link. Only signed-in team members can open them.',
+      attachCls: 'attach-btn' + (s.upload && s.upload.busy ? ' attach-off' : ''),
+      upload: (() => { const u = s.upload; if (!u) return { active: false, busy: false };
+        return { active: true, busy: !!u.busy, name: u.name, pctCss: (u.pct || 0) + '%', canCancel: !!u.busy,
+          label: u.error ? u.error : u.done ? '✓ Attached' : (u.pct || 0) + '%', suffix: u.error ? ' up-row-err' : u.done ? ' up-row-done' : '' }; })(),
       docBtnLabel: 'Add link',
       docError: s.docError, hasDocError: !!s.docError,
       emailEnabled: (this.props.emailMode ?? 'auto') !== 'off',

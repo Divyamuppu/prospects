@@ -1,12 +1,34 @@
 import '../../rules.js';
 import { sql, json } from './_db.mjs';
-import { checkMaster } from './_auth.mjs';
+import { requireSession, nameKey } from './_auth.mjs';
 
 const R = globalThis.AtomRules;
 const MAX_BODY = 5 * 1024 * 1024;
+const KNOWN_KEYS = new Set(['prospects', 'nextId', 'stages', 'priorities', 'notifications', 'people', 'categories', 'docTypes', 'activity', 'deletedIds']);
+const MASTER_ONLY_KEYS = new Set(['stages', 'priorities', 'categories', 'docTypes']);
+
+const normPeople = (v) => (Array.isArray(v) ? v : [])
+  .map(x => (typeof x === 'string' ? { name: x, email: '' } : { name: String(x?.name ?? '').trim(), email: String(x?.email ?? '').trim() }))
+  .filter(x => x.name);
+
+// Without Master, people can be added (by tagging or assigning) and you can change your own email — nothing else.
+function mergePeopleForMember(stored, sent, me) {
+  const out = normPeople(stored).map(p => ({ ...p }));
+  const keys = new Set(out.map(p => nameKey(p.name)));
+  for (const p of normPeople(sent)) {
+    const k = nameKey(p.name);
+    if (!keys.has(k)) { out.push({ name: p.name.slice(0, 80), email: '' }); keys.add(k); continue; }
+    if (k === nameKey(me)) { const mine = out.find(x => nameKey(x.name) === k); mine.email = p.email.slice(0, 200); }
+  }
+  return out;
+}
 
 export default async (req) => {
   try {
+    const auth = await requireSession(req);
+    if (auth.response) return auth.response;
+    const me = auth.session;
+
     if (req.method === 'GET') {
       const u = new URL(req.url);
       const since = u.searchParams.get('since');
@@ -23,25 +45,35 @@ export default async (req) => {
       if (Number(req.headers.get('x-board-version') || 0) < R.BOARD_VERSION) return json({ error: 'outdated_client', message: 'This page is an older version of the board. Reload to keep working.' }, 409);
       let body;
       try { body = await req.json(); } catch (e) { return json({ error: 'invalid_json' }, 400); }
-      const rows = Array.isArray(body?.rows) ? body.rows.filter(r => r && typeof r.key === 'string' && r.key.length <= 64) : [];
-      if (!rows.length) return json({ ok: true });
+      let rows = Array.isArray(body?.rows) ? body.rows.filter(r => r && typeof r.key === 'string' && KNOWN_KEYS.has(r.key)) : [];
+      if (!me.isMaster) rows = rows.filter(r => !MASTER_ONLY_KEYS.has(r.key));
+      if (!rows.length) return json({ ok: true, rejected: [] });
 
-      // Every write to the prospects list goes through the same rules the page uses (rules.js).
+      const cur = await sql`select key, data from atom_board where key = any(${['prospects', 'stages', 'deletedIds', 'people']})`;
+      const stored = (k) => (cur.find(r => r.key === k) || {}).data;
+      const sent = (k) => rows.find(r => r.key === k);
+
+      if (!me.isMaster) {
+        const pe = sent('people');
+        if (pe) pe.data = mergePeopleForMember(stored('people'), pe.data, me.name);
+        // Only Master deletes deals.
+        const de = sent('deletedIds');
+        if (de) de.data = Array.isArray(stored('deletedIds')) ? stored('deletedIds') : [];
+      }
+
       let rejected = [];
-      const pr = rows.find(r => r.key === 'prospects');
+      const pr = sent('prospects');
       if (pr) {
         if (!Array.isArray(pr.data)) return json({ error: 'prospects must be a list' }, 400);
-        const cur = await sql`select key, data from atom_board where key = any(${['prospects', 'stages', 'deletedIds']})`;
-        const before = (cur.find(r => r.key === 'prospects') || {}).data;
-        const sentStages = rows.find(r => r.key === 'stages');
-        const stages = Array.isArray(sentStages?.data) ? sentStages.data : (cur.find(r => r.key === 'stages') || {}).data;
-        const pin = req.headers.get('x-master-pin');
-        let isMaster = false;
-        if (pin) isMaster = (await checkMaster(req, pin)).ok;
-        const sentDel = rows.find(r => r.key === 'deletedIds');
-        const storedDel = (cur.find(r => r.key === 'deletedIds') || {}).data;
-        const deletedIds = [...(Array.isArray(storedDel) ? storedDel : []), ...(Array.isArray(sentDel?.data) ? sentDel.data : [])];
-        const review = R.reviewProspectsWrite(Array.isArray(before) ? before : [], pr.data, { isMaster, stages: Array.isArray(stages) ? stages : [], deletedIds });
+        const before = stored('prospects');
+        const stages = Array.isArray(sent('stages')?.data) ? sent('stages').data : stored('stages');
+        const people = sent('people')?.data || stored('people');
+        const deletedIds = me.isMaster
+          ? [...(Array.isArray(stored('deletedIds')) ? stored('deletedIds') : []), ...(Array.isArray(sent('deletedIds')?.data) ? sent('deletedIds').data : [])]
+          : (Array.isArray(stored('deletedIds')) ? stored('deletedIds') : []);
+        const review = R.reviewProspectsWrite(Array.isArray(before) ? before : [], pr.data, {
+          user: me.name, isMaster: me.isMaster, stages: Array.isArray(stages) ? stages : [], people: normPeople(people), deletedIds,
+        });
         pr.data = review.prospects;
         rejected = review.rejected;
       }

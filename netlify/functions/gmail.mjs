@@ -1,4 +1,5 @@
 import { sql, json } from './_db.mjs';
+import { requireSession } from './_auth.mjs';
 const CID = process.env.GOOGLE_CLIENT_ID || '';
 const SECRET = process.env.GOOGLE_CLIENT_SECRET || '';
 const DOMAIN = (process.env.ALLOWED_DOMAIN || '').toLowerCase();
@@ -17,6 +18,10 @@ async function googleToken(params) {
 
 export default async (req) => {
   try {
+    const auth = await requireSession(req);
+    if (auth.response) return auth.response;
+    const me = auth.session.name;
+    await sql`alter table gmail_tokens add column if not exists owner text`;
     const body = await req.json();
     if (body.action === 'connect') {
       const t = await googleToken({ code: body.code, grant_type: 'authorization_code', redirect_uri: 'postmessage' });
@@ -25,21 +30,23 @@ export default async (req) => {
       if (!email) return json({ error: 'no_email' }, 400);
       if (DOMAIN && !email.endsWith('@' + DOMAIN)) return json({ error: 'Only @' + DOMAIN + ' accounts can connect' }, 403);
       if (t.refresh_token) {
-        await sql`insert into gmail_tokens (email, name, refresh_token, updated_at) values (${email}, ${me.name || ''}, ${t.refresh_token}, now())
-                  on conflict (email) do update set name = excluded.name, refresh_token = excluded.refresh_token, updated_at = now()`;
+        await sql`insert into gmail_tokens (email, name, refresh_token, updated_at, owner) values (${email}, ${me.name || ''}, ${t.refresh_token}, now(), ${auth.session.name})
+                  on conflict (email) do update set name = excluded.name, refresh_token = excluded.refresh_token, updated_at = now(), owner = excluded.owner`;
       } else {
         const rows = await sql`select email from gmail_tokens where email = ${email}`;
         if (!rows.length) return json({ error: 'no_refresh' }, 400);
+        await sql`update gmail_tokens set owner = ${auth.session.name} where email = ${email}`;
       }
       return json({ email, name: me.given_name || me.name || '' });
     }
     if (body.action === 'disconnect') {
-      await sql`delete from gmail_tokens where email = ${String(body.from || '').toLowerCase()}`;
+      await sql`delete from gmail_tokens where email = ${String(body.from || '').toLowerCase()} and (owner is null or lower(owner) = lower(${me}) or ${auth.session.isMaster})`;
       return json({ ok: true });
     }
     if (body.action === 'send') {
       const from = String(body.from || '').toLowerCase();
-      const rows = await sql`select refresh_token from gmail_tokens where email = ${from}`;
+      // You can only send from the Gmail account you connected yourself.
+      const rows = await sql`select refresh_token from gmail_tokens where email = ${from} and (owner is null or lower(owner) = lower(${me}))`;
       if (!rows.length) return json({ error: 'not_connected' }, 401);
       let access;
       try { access = (await googleToken({ refresh_token: rows[0].refresh_token, grant_type: 'refresh_token' })).access_token; }
