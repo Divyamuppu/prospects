@@ -471,6 +471,13 @@
   .pipe-bar{display:flex;gap:3px;height:14px;border-radius:999px;overflow:hidden;background:rgba(255,255,255,0.08);}
   .pipe-seg{height:100%;min-width:6px;}
   .pipe-legend{display:flex;flex-wrap:wrap;gap:6px;}
+  .pipe-item.pipe-on{background:#fff !important;color:#0e1330 !important;border-color:#fff !important;}
+  .pipe-item.pipe-on b{color:#0e1330 !important;}
+  .pipe-item.pipe-dim{opacity:.55;}
+  .pipe-item.pipe-all{background:transparent !important;border:1px dashed rgba(255,255,255,.5) !important;color:#fff !important;}
+  .focus-bar{display:none;align-items:center;justify-content:space-between;gap:12px;margin:0 0 14px;padding:10px 14px;background:#eef1ff;border:1px solid #c9d2ff;border-radius:12px;font-size:14px;color:#2c3473;}
+  @media (min-width:701px){ .focus-bar{display:flex;} }
+  .focus-all{min-height:36px;padding:0 14px;border-radius:10px;border:1px solid #c9d2ff;background:#fff;color:#1a36c4;font:600 13px Montserrat,sans-serif;cursor:pointer;}
   .pipe-item{display:flex;align-items:center;gap:8px;padding:7px 11px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.04);color:#d9def3;font-family:'Montserrat',sans-serif;font-size:12.5px;cursor:pointer;white-space:nowrap;}
   .pipe-item:hover{background:rgba(255,255,255,0.1);color:#fff;}
   .pipe-item b{color:#fff;font-weight:700;}
@@ -871,7 +878,8 @@
       <sc-for list="{{pipeline}}" as="sg" hint-placeholder-count="6"><span class="pipe-seg" style="{{sg.style}}" title="{{sg.name}} · {{sg.count}}"></span></sc-for>
     </div>
     <div class="pipe-legend">
-      <sc-for list="{{pipeline}}" as="sg" hint-placeholder-count="6"><button class="pipe-item" onClick="{{sg.select}}"><i class="pipe-dot" style="{{sg.dot}}"></i><span>{{sg.name}}</span><b>{{sg.count}}</b></button></sc-for>
+      <sc-for list="{{pipeline}}" as="sg" hint-placeholder-count="6"><button class="{{sg.cls}}" aria-pressed="{{sg.pressed}}" onClick="{{sg.select}}"><i class="pipe-dot" style="{{sg.dot}}"></i><span>{{sg.name}}</span><b>{{sg.count}}</b></button></sc-for>
+      <sc-if value="{{stageFocused}}" hint-placeholder-val="{{false}}"><button class="pipe-item pipe-all" onClick="{{clearStageFocus}}">All stages</button></sc-if>
     </div>
   </div>
   <div class="stats-row">
@@ -1054,6 +1062,9 @@
     </div>
   </sc-if>
 
+  <sc-if value="{{stageFocused}}" hint-placeholder-val="{{false}}">
+    <div class="focus-bar"><span>Showing <b>{{stageFocusName}}</b> only · {{stageFocusCount}}</span><button class="focus-all" onClick="{{clearStageFocus}}">Show all stages</button></div>
+  </sc-if>
   <sc-if value="{{isBoard}}" hint-placeholder-val="{{true}}">
     <div class="board-split">
     <div class="m-stages">
@@ -2116,7 +2127,7 @@ class Component extends DCLogic {
     mgOpen: false, mgTab: 'stages', mgDrafts: {}, mgNew: '',
     mgRestore: null, outdated: false,
     auth: 'checking', authError: '', me: null, login: { name: '', pin: '', busy: false },
-    pinForm: { current: '', next: '', confirm: '', busy: false, error: '' }, myPinOpen: false, voice: null, claudeOpen: false,
+    pinForm: { current: '', next: '', confirm: '', busy: false, error: '' }, myPinOpen: false, voice: null, claudeOpen: false, stageFocus: null,
     teamStatus: null, teamStatusLoading: false, teamStatusError: '', teamCode: null, issuingFor: null,
     upload: null,
     todos: [], todosLoading: false, todosError: '', todoDraft: { text: '', due: '' }, todoAdding: false, showDoneTodos: false,
@@ -3387,6 +3398,16 @@ class Component extends DCLogic {
   toggleNoDiff = () => this.setState(s => ({ filterNoDiff: !s.filterNoDiff }));
   sortBy = (key) => { this.setView('table'); this.setState(s => ({ sortKey: key, sortDir: s.sortKey === key && s.sortDir === 'desc' ? 'asc' : 'desc' })); };
   setView = (view) => { try { localStorage.setItem('atom-wip-view', view); } catch (e) {} this.setState({ view }); };
+  /** Tap a stage: show only that stage (tap it again, or All stages, to see every stage). On a phone the board already shows one stage at a time. */
+  focusStage = (name) => {
+    const wide = typeof window !== 'undefined' && window.innerWidth > 700;
+    const s = this.state;
+    if (!wide) { this.setState({ mStage: name }); if (s.view === 'home') this.setView('board'); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} return; }
+    const next = s.stageFocus === name && s.view !== 'home' ? null : name;
+    this.setState({ stageFocus: next });
+    if (s.view === 'home') this.setView('board');
+  };
+  clearStageFocus = () => this.setState({ stageFocus: null });
   setViewHome = () => this.setView('home');
   setViewBoard = () => this.setView('board');
   setViewTable = () => this.setView('table');
@@ -3724,7 +3745,8 @@ class Component extends DCLogic {
     });
     const isWide = typeof window !== 'undefined' && window.innerWidth > 700;
     const mActive = (columns.some(c => c.name === s.mStage) ? s.mStage : (orphans.length ? 'No stage' : (columns[0] && columns[0].name)));
-    const decorate = (c) => ({ ...c, mClass: 'col' + ((mActive === '__all' || isWide) ? ' col-all' : (c.name === mActive ? ' col-active' : ' col-off')),
+    const focus = isWide && s.stageFocus && (s.stages.includes(s.stageFocus) || (s.stageFocus === 'No stage' && orphans.length)) ? s.stageFocus : null;
+    const decorate = (c) => ({ ...c, mClass: 'col' + (focus ? (c.name === focus ? ' col-active' : ' col-off') : ((mActive === '__all' || isWide) ? ' col-all' : (c.name === mActive ? ' col-active' : ' col-off'))),
       mTabStyle: c.name === mActive ? { background: accent, borderColor: accent, color: '#fff' } : null,
       mDotStyle: { background: c.name === mActive ? '#fff' : '#c3c7d2' },
       mSelect: () => { this.setState({ mStage: c.name }); try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {} } });
@@ -3780,7 +3802,7 @@ class Component extends DCLogic {
         const val = list.reduce((a, p) => a + (parseINR(p.value) || 0), 0);
         return { name, count: list.length, value: val ? formatINR(val) : '\u2014', dot: { background: color },
           bar: { width: Math.round(list.length / maxCount * 100) + '%', background: color },
-          select: () => { this.setView('board'); this.setState({ mStage: name }); } };
+          select: () => this.focusStage(name) };
       };
       const stages = s.stages.map((name, i) => stageRow(name, counts[i], stageColor(name, i)));
       if (orphanList.length) stages.unshift(stageRow('No stage', orphanList, '#c23b4e'));
@@ -3818,7 +3840,8 @@ class Component extends DCLogic {
     const competitorOptions = (() => { const seen = {}; s.prospects.forEach(p => toArr(p.competitors).forEach(c => { const n = String(c && c.name || '').trim(); if (n && !seen[n.toLowerCase()]) seen[n.toLowerCase()] = n; })); return Object.values(seen).sort((a, b) => a.localeCompare(b)); })();
     const noDiffCount = s.prospects.filter(p => RL.isQualified(p) && !String(p.differentiator || '').trim()).length;
     const sortVal = { prob: (p) => RL.pct(p) + (RL.isQualified(p) ? 1 : 0), weighted: (p) => RL.weightedValue(p) };
-    const tableList = s.sortKey && sortVal[s.sortKey] ? [...filtered].sort((a, b) => (sortVal[s.sortKey](a) - sortVal[s.sortKey](b)) * (s.sortDir === 'asc' ? 1 : -1) || a.brand.localeCompare(b.brand)) : filtered;
+    const tableBase = focus ? filtered.filter(p => (focus === 'No stage' ? !s.stages.includes(p.stage) : p.stage === focus)) : filtered;
+    const tableList = s.sortKey && sortVal[s.sortKey] ? [...tableBase].sort((a, b) => (sortVal[s.sortKey](a) - sortVal[s.sortKey](b)) * (s.sortDir === 'asc' ? 1 : -1) || a.brand.localeCompare(b.brand)) : tableBase;
     const sortIcon = (k) => s.sortKey === k ? (s.sortDir === 'asc' ? '▲' : '▼') : '↕';
     const sortAria = (k) => s.sortKey === k ? (s.sortDir === 'asc' ? 'ascending' : 'descending') : 'none';
     const assigneeOptions = this.peopleList();
@@ -4162,7 +4185,10 @@ class Component extends DCLogic {
       greeting: (() => { const h = new Date().getHours(); const n = String(s.viewerName || '').trim().split(/\s+/)[0]; return (h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening') + (n && !/^you$/i.test(n) ? ', ' + n : ''); })(),
       todayLabel: new Date().toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' }),
       pipeline: columns.map((c, i) => { const L = 50 + Math.round((i / Math.max(1, columns.length - 1)) * 36); const col = 'hsl(228, 92%, ' + L + '%)';
-        return { name: c.name, count: c.count, style: { flexGrow: c.count, flexBasis: 0, background: col, display: c.count ? 'block' : 'none' }, dot: { background: col }, select: () => { c.mSelect && c.mSelect(); if (isWide) { const k = document.querySelector('.kanban'); const el = k && k.children[i]; if (k && el) k.scrollTo({ left: el.offsetLeft - k.offsetLeft - 8, behavior: 'smooth' }); } } }; }),
+        return { name: c.name, count: c.count, style: { flexGrow: c.count, flexBasis: 0, background: col, display: c.count ? 'block' : 'none' }, dot: { background: col }, select: () => this.focusStage(c.name),
+          cls: 'pipe-item' + (focus && s.view !== 'home' ? (c.name === focus ? ' pipe-on' : ' pipe-dim') : ''), pressed: focus && s.view !== 'home' && c.name === focus ? 'true' : 'false' }; }),
+      stageFocused: !!focus && s.view !== 'home', stageFocusName: focus || '', clearStageFocus: this.clearStageFocus,
+      stageFocusCount: focus ? (columns.find(c => c.name === focus) || { count: 0 }).count : 0,
       winRingStyle: (() => { const d = s.prospects.filter(p => /\bwon\b|\bwin\b/i.test(p.stage || '')).length, l = s.prospects.filter(p => /lost|declin|reject|dropped/i.test(p.stage || '')).length; const pct = (d + l) ? Math.round(d / (d + l) * 100) : 0;
         return { background: 'conic-gradient(#6f8cff ' + pct + '%, rgba(255,255,255,0.12) 0)' }; })(),
       filtersCls: s.filtersOpen ? 'filters-open' : 'filters-closed',
