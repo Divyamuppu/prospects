@@ -1,4 +1,4 @@
-const CACHE = 'atom-prospects-v10';
+const CACHE = 'atom-prospects-v11';
 const SHELL = ['/', '/index.html', '/support.js', '/rules.js', '/assets/atom-logo.png', '/manifest.webmanifest', '/icons/icon-192.png'];
 const VAPID_PUBLIC_KEY = 'BPpiuECNyJme8a6JF6ijyARFW9QvRTn7AORwHIzY0lvkXE0kuqmK64PrYeKgPO3PuIWUqmRbFDBeDDk6s_FZBh0';
 
