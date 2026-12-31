@@ -5,9 +5,18 @@ import { sql } from './_db.mjs';
 // Files attached to prospects, kept in Neon Object Storage (S3-compatible). The browser uploads straight to storage with a
 // short-lived signed link; the board keeps /api/files?id=… which only signed-in people can open.
 export const ENV = (k) => String(process.env[k] || '').trim();
+// The storage address as pasted: quotes, spaces and a missing https:// are forgiven; anything else that isn't a web address is refused.
+export function cleanEndpoint(v) {
+  let e = String(v || '').trim().replace(/^['"]+|['"]+$/g, '').trim().replace(/\/+$/, '');
+  if (!e) return '';
+  if (!/^https?:\/\//i.test(e)) e = 'https://' + e;
+  try { const u = new URL(e); return /\./.test(u.hostname) || u.hostname === 'localhost' || u.hostname === '127.0.0.1' ? u.origin + u.pathname.replace(/\/+$/, '') : ''; } catch (x) { return ''; }
+}
+const RAW_ENDPOINT = ENV('NEON_S3_ENDPOINT');
+export const ENDPOINT_BAD = !!RAW_ENDPOINT && !cleanEndpoint(RAW_ENDPOINT);
 export const CFG = {
-  endpoint: ENV('NEON_S3_ENDPOINT'), region: ENV('NEON_S3_REGION') || 'us-east-2', bucket: ENV('NEON_S3_BUCKET'),
-  key: ENV('NEON_S3_ACCESS_KEY_ID'), secret: ENV('NEON_S3_SECRET_ACCESS_KEY'),
+  endpoint: cleanEndpoint(RAW_ENDPOINT), region: ENV('NEON_S3_REGION').replace(/^['"]+|['"]+$/g, '') || 'us-east-2', bucket: ENV('NEON_S3_BUCKET').replace(/^['"]+|['"]+$/g, ''),
+  key: ENV('NEON_S3_ACCESS_KEY_ID').replace(/^['"]+|['"]+$/g, ''), secret: ENV('NEON_S3_SECRET_ACCESS_KEY').replace(/^['"]+|['"]+$/g, ''),
 };
 export const MAX_BYTES = (Number(ENV('FILES_MAX_MB')) || 25) * 1024 * 1024;
 export const QUOTA_BYTES = (Number(ENV('FILES_QUOTA_MB')) || 4500) * 1024 * 1024;   // stays under Neon Free's 5 GB
@@ -75,6 +84,7 @@ export async function usedBytes() {
 
 /** Store a file sent through the server (the Claude plug-in): checks type, size and quota, then saves it as ready. */
 export async function storeFromServer({ prospectId, name, bytes, uploadedBy }) {
+  if (ENDPOINT_BAD) return { error: 'The file storage address (NEON_S3_ENDPOINT in Netlify) is not a web address. Ask Master to fix it.' };
   if (!configured()) return { error: 'File storage is not set up yet, so only links can be added. Ask Master to finish the storage setup.' };
   await initFiles();
   const clean = cleanName(name);

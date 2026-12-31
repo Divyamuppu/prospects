@@ -4,7 +4,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import '../../rules.js';
 import { sql, json } from './_db.mjs';
 import { requireSession } from './_auth.mjs';
-import { CFG, MAX_BYTES, QUOTA_BYTES, UPLOAD_TTL, OPEN_TTL, TYPES, INLINE, configured, client, initFiles as init, ensureCors, cleanName, extOf, safeKeyPart, fmtMB, boardProspect, usedBytes } from './_storage.mjs';
+import { ENDPOINT_BAD, CFG, MAX_BYTES, QUOTA_BYTES, UPLOAD_TTL, OPEN_TTL, TYPES, INLINE, configured, client, initFiles as init, ensureCors, cleanName, extOf, safeKeyPart, fmtMB, boardProspect, usedBytes } from './_storage.mjs';
 
 // Files attached to prospects, kept in Neon Object Storage (S3-compatible). Shared parts live in _storage.mjs.
 const R = globalThis.AtomRules;
@@ -32,6 +32,7 @@ export default async (req) => {
     let b;
     try { b = await req.json(); } catch (e) { return json({ error: 'invalid_json' }, 400); }
     const action = String(b?.action || '');
+    if (ENDPOINT_BAD) return json({ error: 'files_misconfigured', message: 'The file storage address (NEON_S3_ENDPOINT in Netlify) is not a web address. It should look like https://br-….storage….neon.tech. Fix it in Netlify and redeploy.' }, 503);
     if (!configured()) return json({ error: 'files_not_configured', message: 'File uploads are not set up yet. Paste a link instead, or ask Master to finish the storage setup.' }, 503);
 
     if (action === 'start') {
@@ -85,6 +86,15 @@ export default async (req) => {
     }
 
     return json({ error: 'unknown_action' }, 400);
-  } catch (e) { return json({ error: String(e.message || e) }, 500); }
+  } catch (e) {
+    console.error('[files]', e);
+    const m = String((e && (e.name || e.Code)) || '');
+    const msg = /InvalidAccessKeyId|SignatureDoesNotMatch|AccessDenied|Forbidden/i.test(m + ' ' + (e && e.message))
+      ? 'File storage refused the keys. Check NEON_S3_ACCESS_KEY_ID and NEON_S3_SECRET_ACCESS_KEY in Netlify.'
+      : /NoSuchBucket/i.test(m) ? 'The storage bucket was not found. Check NEON_S3_BUCKET in Netlify (it should be prospect-docs).'
+      : /ENOTFOUND|getaddrinfo|Invalid URL/i.test(String(e && e.message)) ? 'The file storage address could not be reached. Check NEON_S3_ENDPOINT in Netlify.'
+      : 'File storage had a problem. Try again in a moment.';
+    return json({ error: msg }, 500);
+  }
 };
 export const config = { path: '/api/files' };
